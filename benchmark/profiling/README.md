@@ -1,11 +1,12 @@
 # Operator visibility check
 
-`capture_profile.py` captures one TPC-H query's raw DuckDB profiling output.
+`capture_profile.py` captures one TPC-H query's native DuckDB 2.0 JSON and HTML
+profiling output.
 Run the same query once on CPU and once on Sirius GPU to establish what the
 installed engines expose through the common DuckDB Python profiling API.
 The default is Q9, which exercises scans, joins, and aggregation on CPU.
 
-From `benchmark/`, using the same compatible DuckDB environment for both:
+From `benchmark/`, using the same DuckDB 2.0 environment for both:
 
 ```bash
 python profiling/capture_profile.py --db data/sf10.duckdb --device cpu \
@@ -36,7 +37,12 @@ The cache reset flushes the database file and requests eviction with
 Artifacts are written after the query finishes:
 
 - `profile.json`: the raw profile text returned by
-  `get_profiling_information()`, with no schema normalization.
+  `get_profiling_information(format="json")`, with no schema normalization.
+- `profile.html`: DuckDB's native visualization returned by
+  `get_profiling_information(format="html")`. Open it in a browser, or copy it
+  from the cluster and open it locally. No separate viewer installation is
+  needed. Both formats come from the same completed query; HTML rendering and
+  artifact writing happen outside the query timer. The query is not rerun.
 - `metadata.json`: query ID, full execute-and-fetch latency, result row count,
   package/engine versions, relevant actual engine settings, hardware, and GPU
   I/O backend/visibility when applicable. Fixed methodology is documented here
@@ -45,11 +51,11 @@ Artifacts are written after the query finishes:
 - `sirius.yaml`: the benchmark-generated startup configuration for GPU runs.
 
 Inspect the operator trees and their available timing/cardinality fields in
-both raw profiles. DuckDB 1.x and 2.x use different metric names; preserve the
-raw output when comparing them. Collection uses `tracked_metrics = ['*']` on
-DuckDB 2.x and `profiling_mode = 'detailed'` on 1.x, with `no_output` for both.
-A GPU backend label alone does not establish
-that DuckDB exposes every internal GPU operator. The recorded fallback setting
+both profiles. Collection uses `tracked_metrics = ['*']` and `no_output` on
+DuckDB 2.0. HTML is rendered directly from the engine's completed profile;
+no JSON conversion or `legacy_metrics_format` setting is needed.
+A GPU backend label alone does not establish that DuckDB exposes every
+internal GPU operator. The recorded fallback setting
 and operator tree are evidence to inspect, not a substitute for a GPU trace.
 Do not interpret an absent operator or metric as a zero-duration operation.
 
@@ -66,21 +72,13 @@ The script's elapsed time is diagnostic, not an unprofiled performance result.
 References: [DuckDB profiling](https://duckdb.org/docs/2.0/dev/profiling),
 [DuckDB metrics](https://duckdb.org/docs/2.0/dev/metrics).
 
-## Local validation
+## Cluster captures
 
-On 2026-12-01, a generated SF0.01 database and DuckDB 1.5.6 produced a Q9
-CPU profile with 173 result rows and 19 operator nodes, including scans, hash
-joins, hash grouping, and sorting. Checks verified timings on every operator,
-SQL/result-count identity, metadata, and refusal to overwrite an existing
-capture directory. This machine has no working NVIDIA driver or local Sirius
-extension. DuckDB 2.0/Sirius capture and GPU operator visibility still require
-the paired commands above on the cluster.
+The supplied DuckDB 2.0.0 Q9 captures at SF10 returned 175 rows on both CPU
+and GPU. The CPU JSON contains 22 operator nodes, while GPU execution appears
+as a result collector and one extension node. HTML presents the available
+DuckDB profile; it cannot reveal unrecorded internal Sirius operators.
 
-The first supplied cluster attempt captured CPU Q9 (175 rows at SF10), but
-the GPU process aborted during statement preparation. The original collector
-ran system metadata queries on an already GPU-enabled worker. The collector
-now routes those queries through CPU and restores GPU execution before the
-TPC-H query. Stage messages distinguish metadata, profiler setup, execution,
-and profile retrieval. This is a targeted fix for that dispatch mistake; the
-backtrace did not identify the exact SQL statement, so the GPU retry is still
-needed to establish the abort's cause and validate capture.
+Those supplied captures predate HTML output. Rerun the commands above with the
+updated script to obtain JSON and HTML together in a new directory. Native
+HTML rendering still needs validation in the cluster environment.

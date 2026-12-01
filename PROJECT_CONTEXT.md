@@ -662,6 +662,12 @@ use the same palette position across groups. No new config flags are needed.
 
 ## Update: 2026-12-01 operator profiling visibility check
 
+Target-version preference: the user explicitly clarified that DuckDB 2.0 on
+the cluster is the only relevant version for future implementation, research,
+and recommendations. Do not base compatibility decisions on the local 1.5.6
+installation or add legacy support for it. Prefer existing visualization tools
+over writing a custom viewer.
+
 The user approved capturing one raw CPU and one raw GPU DuckDB profile before
 finalizing operator coverage. Reusable profiling code belongs in
 `benchmark/profiling/`; profiling-overhead measurement belongs in a separate
@@ -695,3 +701,14 @@ configuration is restored before profiling/timing. The temporary GPU flag is
 excluded from metadata. Flushed stage messages locate any subsequent failure.
 The backtrace does not prove which statement aborted; a cluster GPU retry is
 required before claiming the cause is confirmed or the GPU capture works.
+
+The subsequent supplied DuckDB 2.0.0 SF10 Q9 captures both completed and
+returned 175 rows. CPU exposes 22 operator nodes; GPU exposes only a result
+collector and one extension node. The user approved saving native JSON and
+HTML together. `QueryCapture` now carries both strings, retrieved with
+`get_profiling_information(format="json")` and `format="html"` before any
+further SQL. The collector saves `profile.html` alongside `profile.json`,
+outside the query timer, with no conversion, legacy-format switch, custom
+viewer, or query rerun. Profiling setup now targets DuckDB 2.0 directly.
+The existing supplied captures predate this change; native HTML rendering
+requires a fresh cluster capture for runtime validation.

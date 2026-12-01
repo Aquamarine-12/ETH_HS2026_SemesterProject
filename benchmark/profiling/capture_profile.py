@@ -1,8 +1,8 @@
 """Captures one raw DuckDB profile to inspect CPU/GPU operator visibility.
 
 Reuses the active benchmark's cold-start setup and N=1 worker connection.
-This diagnostic runs one TPC-H query, fully fetches it, and saves the profile
-without normalizing its schema or measuring profiling overhead.
+This diagnostic runs one TPC-H query, fully fetches it, and saves DuckDB 2.0's
+native JSON and HTML profiles without conversion or overhead measurement.
 """
 
 from __future__ import annotations
@@ -33,6 +33,7 @@ class QueryCapture:
     """Contains one query's raw profile, timing, and engine information."""
 
     profile_json: str
+    profile_html: str
     wall_s: float
     row_count: int
     engine_version: list[str]
@@ -57,10 +58,7 @@ def parse_arguments() -> argparse.Namespace:
 
 def enable_profiling(connection: duckdb.DuckDBPyConnection) -> None:
     """Enables all available metrics, retaining the engine's raw schema."""
-    if int(duckdb.__version__.split(".")[0]) >= 2:
-        connection.execute("SET tracked_metrics = ['*']")
-    else:
-        connection.execute("SET profiling_mode = 'detailed'")
+    connection.execute("SET tracked_metrics = ['*']")
     connection.execute("SET enable_profiling = 'no_output'")
 
 
@@ -85,11 +83,13 @@ def capture_query(
     start = time.perf_counter()
     rows = connection.execute(sql).fetchall()
     elapsed = time.perf_counter() - start
-    # Retrieve before any further SQL can replace the completed query profile.
+    # Read both formats from the same completed query, outside its timer and
+    # before any further SQL can replace the profile. DuckDB renders the HTML.
     print("Retrieving completed query profile...", flush=True)
-    raw = connection.get_profiling_information()
+    raw = connection.get_profiling_information(format="json")
+    html = connection.get_profiling_information(format="html")
     return QueryCapture(
-        profile_json=raw, wall_s=elapsed, row_count=len(rows),
+        profile_json=raw, profile_html=html, wall_s=elapsed, row_count=len(rows),
         engine_version=list(version), engine_settings=settings,
     )
 
@@ -108,6 +108,7 @@ def capture(args: argparse.Namespace, directory: Path) -> None:
     # Validate JSON before publishing, but preserve the returned text verbatim.
     json.loads(result.profile_json)
     (directory / "profile.json").write_text(result.profile_json, encoding="utf-8")
+    (directory / "profile.html").write_text(result.profile_html, encoding="utf-8")
     (directory / "query.sql").write_text(sql + "\n", encoding="utf-8")
     metadata = {
         "device": settings.device, "query_id": args.query,
@@ -124,6 +125,7 @@ def capture(args: argparse.Namespace, directory: Path) -> None:
     print(f"Captured {settings.device} Q{args.query}: {result.wall_s:.6f} s, "
           f"{result.row_count} result rows")
     print(f"Raw profile: {directory / 'profile.json'}")
+    print(f"HTML profile: {directory / 'profile.html'}")
 
 
 def main() -> None:
