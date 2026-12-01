@@ -1,8 +1,9 @@
-"""Captures one raw DuckDB profile to inspect CPU/GPU operator visibility.
+"""Captures native DuckDB profiles and Sirius GPU execution traces.
 
 Reuses the active benchmark's cold-start setup and N=1 worker connection.
 This diagnostic runs one TPC-H query, fully fetches it, and saves DuckDB 2.0's
 native JSON and HTML profiles without conversion or overhead measurement.
+GPU captures always enable Quent, with NVTX capture disabled.
 """
 
 from __future__ import annotations
@@ -64,6 +65,7 @@ def enable_profiling(connection: duckdb.DuckDBPyConnection) -> None:
 
 def capture_query(
     connection: duckdb.DuckDBPyConnection, sql: str, device: Device,
+    query_id: int,
 ) -> QueryCapture:
     """Fully executes one query and retrieves its profile on the worker."""
     # System table functions are CPU metadata, not GPU workload. Restore the
@@ -76,6 +78,11 @@ def capture_query(
         "SELECT name, value FROM duckdb_settings() WHERE name IN "
         "('threads', 'memory_limit', 'enable_duckdb_fallback')"
     ).fetchall())
+    if device == Device.GPU:
+        # Label the next Sirius query while system calls still execute on CPU.
+        connection.execute(
+            f"CALL sirius_set_query_label('tpch_q{query_id}')"
+        ).fetchall()
     configure_connection(connection, device)
     print("Enabling query profiling...", flush=True)
     enable_profiling(connection)
@@ -94,24 +101,18 @@ def capture_query(
     )
 
 
-def capture(args: argparse.Namespace, directory: Path) -> None:
-    """Runs the cold N=1 check and saves artifacts after query completion."""
-    settings = RunSettings(db=args.db.expanduser().resolve(), device=args.device,
-                           connections=1, warmup_streams=0,
-                           sirius_extension=args.sirius_extension.expanduser(),
-                           io_backend=args.io_backend)
-    with open_session(settings, directory / "sirius.yaml") as session:
-        sql = session.queries[args.query]
-        result = session.pool.submit(
-            capture_query, session.connections[0], sql, settings.device,
-        ).result()
+def save_capture(
+    settings: RunSettings, query_id: int, sql: str, result: QueryCapture,
+    directory: Path,
+) -> None:
+    """Saves native profiles and observed metadata after query completion."""
     # Validate JSON before publishing, but preserve the returned text verbatim.
     json.loads(result.profile_json)
     (directory / "profile.json").write_text(result.profile_json, encoding="utf-8")
     (directory / "profile.html").write_text(result.profile_html, encoding="utf-8")
     (directory / "query.sql").write_text(sql + "\n", encoding="utf-8")
     metadata = {
-        "device": settings.device, "query_id": args.query,
+        "device": settings.device, "query_id": query_id,
         "database": str(settings.db), "wall_s": result.wall_s,
         "result_rows": result.row_count,
         "duckdb_python_version": duckdb.__version__, "process_id": os.getpid(),
@@ -121,11 +122,30 @@ def capture(args: argparse.Namespace, directory: Path) -> None:
     if settings.device == Device.GPU:
         metadata["io_backend"] = settings.io_backend
         metadata["cuda_visible_devices"] = os.environ.get("CUDA_VISIBLE_DEVICES")
+        metadata["query_label"] = f"tpch_q{query_id}"
     write_json(directory / "metadata.json", metadata)
-    print(f"Captured {settings.device} Q{args.query}: {result.wall_s:.6f} s, "
+    print(f"Captured {settings.device} Q{query_id}: {result.wall_s:.6f} s, "
           f"{result.row_count} result rows")
     print(f"Raw profile: {directory / 'profile.json'}")
     print(f"HTML profile: {directory / 'profile.html'}")
+
+
+def capture(args: argparse.Namespace, directory: Path) -> None:
+    """Runs the cold N=1 check, enabling Quent for every GPU capture."""
+    settings = RunSettings(db=args.db.expanduser().resolve(), device=args.device,
+                           connections=1, warmup_streams=0,
+                           sirius_extension=args.sirius_extension.expanduser(),
+                           io_backend=args.io_backend)
+    telemetry_directory = directory / "quent" if args.device == Device.GPU else None
+    if telemetry_directory is not None:
+        telemetry_directory.mkdir()
+    with open_session(settings, directory / "sirius.yaml",
+                      telemetry_directory=telemetry_directory) as session:
+        sql = session.queries[args.query]
+        result = session.pool.submit(
+            capture_query, session.connections[0], sql, settings.device, args.query,
+        ).result()
+    save_capture(settings, args.query, sql, result, directory)
 
 
 def main() -> None:

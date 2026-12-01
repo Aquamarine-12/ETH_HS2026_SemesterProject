@@ -710,5 +710,34 @@ HTML together. `QueryCapture` now carries both strings, retrieved with
 further SQL. The collector saves `profile.html` alongside `profile.json`,
 outside the query timer, with no conversion, legacy-format switch, custom
 viewer, or query rerun. Profiling setup now targets DuckDB 2.0 directly.
-The existing supplied captures predate this change; native HTML rendering
-requires a fresh cluster capture for runtime validation.
+The user subsequently confirmed that native HTML rendering works on the cluster.
+
+## Update: 2026-12-01 automatic Quent GPU capture
+
+The user approved making Quent automatic for GPU profiling, without a
+`--quent` flag. `benchmark/profiling/capture_profile.py` now passes an internal
+optional telemetry directory through `core.open_session()` to Sirius startup.
+GPU profiling writes `enable_quent: true`, `enable_nvtx: false`, and an absolute
+`output_directory` under the capture's `quent/` directory before `LOAD`.
+Ordinary benchmark callers omit this argument; their generated YAML and
+telemetry defaults are unchanged. Current CPU fallback remains disabled.
+
+The captured GPU query receives a `tpch_qN` label before profiling and timing.
+CPU metadata still executes with GPU execution temporarily disabled. Both
+DuckDB profile formats remain available; Quent output is retained natively,
+without a custom parser, conversion, or summary. At the user's request,
+`report_quent()` and its call were removed: Sirius handles trace export.
+Avoid adding sanity checks that merely verify a file was written.
+
+The profiling README documents Sirius's existing `pixi run quent PATH` viewer
+task, which runs from a compatible Sirius source checkout, separately from the
+installed extension. The first cluster validation is a Q9 capture whose plan
+and execution timeline open in that UI. This workspace has not validated the
+new Quent path on a GPU. NVTX/kernel analysis and the separate profiling
+overhead experiment remain deferred.
+
+Simulated orchestration checks covered unchanged default YAML,
+quoted telemetry paths, CPU/GPU separation, startup and label/timer ordering,
+native artifact preservation, KvikIO settings, ordinary
+session defaults, and the CLI. These use a stub connection, not local engine
+execution; actual Quent export and UI compatibility require the cluster run.

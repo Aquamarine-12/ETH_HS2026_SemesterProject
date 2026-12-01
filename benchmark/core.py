@@ -9,6 +9,7 @@ File formats and command-line parsing belong to the surrounding modules.
 
 from __future__ import annotations
 
+import json
 import os
 import random
 import threading
@@ -163,8 +164,12 @@ def reset_database_cache(database: Path) -> None:
         os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
 
 
-def sirius_config_yaml(connections: int, io_backend: IoBackend) -> str:
-    """Builds startup YAML with query admission and the selected I/O path."""
+def sirius_config_yaml(
+    connections: int,
+    io_backend: IoBackend,
+    telemetry_directory: Path | None = None,
+) -> str:
+    """Builds startup YAML, optionally enabling profiling telemetry."""
     # Older Sirius names its native io_uring backend "sirius"; newer builds
     # retain that name as an alias for "native".
     backend = "sirius" if io_backend == IoBackend.IO_URING else "kvikio"
@@ -173,6 +178,13 @@ def sirius_config_yaml(connections: int, io_backend: IoBackend) -> str:
         "  topology:\n    num_gpus: 1\n"
         f"  executor:\n    scan_manager:\n      backend: {backend}\n"
     )
+    if telemetry_directory is not None:
+        # JSON string quoting also produces a valid YAML path scalar.
+        output_directory = json.dumps(str(telemetry_directory.resolve()))
+        config += (
+            "  telemetry:\n    enable_quent: true\n    enable_nvtx: false\n"
+            f"    output_directory: {output_directory}\n"
+        )
     return config
 
 
@@ -182,6 +194,7 @@ def load_sirius(
     connections: int,
     config_path: Path,
     io_backend: IoBackend = IoBackend.IO_URING,
+    telemetry_directory: Path | None = None,
 ) -> None:
     """Initializes Sirius with admission for all concurrent streams."""
     if not extension.is_file():
@@ -190,7 +203,8 @@ def load_sirius(
     # Write it before LOAD initializes the shared Sirius runtime.
     config_path.parent.mkdir(parents=True, exist_ok=True)
     config_path.write_text(
-        sirius_config_yaml(connections, io_backend), encoding="utf-8"
+        sirius_config_yaml(connections, io_backend, telemetry_directory),
+        encoding="utf-8",
     )
     os.environ["SIRIUS_CONFIG_FILE"] = str(config_path.resolve())
     if io_backend == IoBackend.KVIKIO:
@@ -301,6 +315,7 @@ def initialize_database(
     root: duckdb.DuckDBPyConnection,
     settings: RunSettings,
     sirius_config: Path,
+    telemetry_directory: Path | None = None,
 ) -> tuple[Queries, str]:
     """Loads the backend and reads metadata before any timed work."""
     if settings.device == Device.GPU:
@@ -311,6 +326,7 @@ def initialize_database(
         load_sirius(
             root, settings.sirius_extension, admission,
             sirius_config, settings.io_backend,
+            telemetry_directory=telemetry_directory,
         )
     return load_queries(root), root.execute("PRAGMA version").fetchone()[0]
 
@@ -329,13 +345,17 @@ def connect_database(settings: RunSettings) -> duckdb.DuckDBPyConnection:
 def open_session(
     settings: RunSettings,
     sirius_config: Path,
+    telemetry_directory: Path | None = None,
 ) -> Generator[BenchmarkSession, None, None]:
     """Evicts once and opens shared engine resources outside measurement."""
     print("Requesting database-file cache eviction...", flush=True)
     reset_database_cache(settings.db)
     with ExitStack() as stack:
         root = stack.enter_context(connect_database(settings))
-        queries, version = initialize_database(root, settings, sirius_config)
+        queries, version = initialize_database(
+            root, settings, sirius_config,
+            telemetry_directory=telemetry_directory,
+        )
         count = max(settings.connections, settings.warmup_streams)
         connections = [stack.enter_context(root.cursor()) for _ in range(count)]
         for connection in connections:

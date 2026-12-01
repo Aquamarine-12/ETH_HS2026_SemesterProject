@@ -1,7 +1,9 @@
-# Operator visibility check
+# Query profiles and GPU traces
 
 `capture_profile.py` captures one TPC-H query's native DuckDB 2.0 JSON and HTML
 profiling output.
+GPU captures also enable Sirius's Quent exporter automatically, saving its
+native execution traces for the existing Quent UI. There is no `--quent` flag.
 Run the same query once on CPU and once on Sirius GPU to establish what the
 installed engines expose through the common DuckDB Python profiling API.
 The default is Q9, which exercises scans, joins, and aggregation on CPU.
@@ -31,10 +33,16 @@ resource defaults, GPU count, and I/O setup follow the current benchmark code.
 On GPU workers, metadata queries run with GPU execution temporarily disabled;
 the benchmark's GPU configuration is restored before profiling and timing.
 The temporary `gpu_execution` setting is excluded from recorded engine settings.
+GPU captures set `sirius.telemetry.enable_quent: true`,
+`enable_nvtx: false`, and an absolute `output_directory` pointing to the
+capture's `quent/` directory before loading Sirius. Other benchmark callers
+leave telemetry configuration at their existing defaults. The selected query
+is labeled `tpch_q9` (or the requested query number) before profiling and timing.
 The cache reset flushes the database file and requests eviction with
 `POSIX_FADV_DONTNEED`; this is advisory and eviction remains unverified.
 
-Artifacts are written after the query finishes:
+Each capture contains these artifacts. DuckDB profiles and metadata are written
+after the query finishes; Sirius writes Quent traces during execution.
 
 - `profile.json`: the raw profile text returned by
   `get_profiling_information(format="json")`, with no schema normalization.
@@ -49,6 +57,8 @@ Artifacts are written after the query finishes:
   rather than repeated in JSON fields.
 - `query.sql`: the exact query submitted.
 - `sirius.yaml`: the benchmark-generated startup configuration for GPU runs.
+- `quent/`: native Sirius execution traces, including any exporter-created
+  session subdirectories, for GPU runs. These are not converted or summarized.
 
 Inspect the operator trees and their available timing/cardinality fields in
 both profiles. Collection uses `tracked_metrics = ['*']` and `no_output` on
@@ -59,18 +69,45 @@ internal GPU operator. The recorded fallback setting
 and operator tree are evidence to inspect, not a substitute for a GPU trace.
 Do not interpret an absent operator or metric as a zero-duration operation.
 
-This first check uses DuckDB profiling only. Sirius telemetry is left at the
-existing benchmark defaults; it is not collected or parsed by this script.
-Quent collection and operator summaries follow after the installed GPU profile
-has been inspected. Profiling overhead measurement belongs in a separate
+Profiling overhead measurement belongs in a separate
 `experiments/profiling_overhead/` experiment and is not run here.
 
 Profiling changes execution timing. Operator times may accumulate overlapping
 work across threads and must not be summed into query wall-clock latency.
-The script's elapsed time is diagnostic, not an unprofiled performance result.
+The script's elapsed time includes profiling and, on GPU, Quent collection.
+It is diagnostic, not an unprofiled performance result. NVTX collection and
+detailed kernel analysis remain deferred.
+
+## Open GPU traces in Quent
+
+Use a Sirius source checkout with its Pixi environment and the integrated
+Quent viewer. The viewer is separate from the installed `.duckdb_extension`;
+the profiling script does not install or start it. Use a viewer compatible
+with the extension that produced the traces: Sirius documents the trace
+schema as experimental.
+
+From that Sirius checkout, pass the capture's entire `quent/` directory:
+
+```bash
+pixi run quent /absolute/path/to/results/visibility-q9-gpu/quent
+```
+
+Open <http://localhost:8080>, select the captured Sirius engine and `tpch_q9`,
+then inspect the query plan, execution timeline, and Operators tab. Start with
+the expensive operators, their task durations, and gaps or overlaps across
+executor resources. These instrumented task/operator intervals do not by
+themselves provide per-kernel occupancy, bandwidth, or stall metrics.
+
+You can copy the complete `quent/` directory from the cluster and run the
+compatible viewer locally. Alternatively, run the viewer on the cluster and
+forward port 8080 over SSH to access it from your local browser.
+
+The first cluster check is that the UI opens the labeled Q9 plan and its
+execution timeline.
 
 References: [DuckDB profiling](https://duckdb.org/docs/2.0/dev/profiling),
-[DuckDB metrics](https://duckdb.org/docs/2.0/dev/metrics).
+[DuckDB metrics](https://duckdb.org/docs/2.0/dev/metrics),
+[Sirius Quent setup and viewer](https://github.com/sirius-db/sirius/blob/main/docs/super-sirius/quent-telemetry.md).
 
 ## Cluster captures
 
@@ -79,6 +116,6 @@ and GPU. The CPU JSON contains 22 operator nodes, while GPU execution appears
 as a result collector and one extension node. HTML presents the available
 DuckDB profile; it cannot reveal unrecorded internal Sirius operators.
 
-Those supplied captures predate HTML output. Rerun the commands above with the
-updated script to obtain JSON and HTML together in a new directory. Native
-HTML rendering still needs validation in the cluster environment.
+The user has since confirmed that native HTML output works on the cluster.
+Automatic Quent collection and viewer compatibility still need a GPU cluster
+run using the updated script and a new output directory.
