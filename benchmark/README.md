@@ -328,6 +328,8 @@ See [RESULTS.md](RESULTS.md) for the JSON fields and aggregation formula.
 - `cli.py`: argument parsing and TOML settings, plus sweep settings.
 - `json_io.py`: JSON readers/writers and relative result references.
 - `hardware.py`: CPU/GPU model detection on the measurement node.
+- `profiling/capture_profile.py`: single-query CPU/GPU operator visibility
+  check; see [profiling/README.md](profiling/README.md) for capture commands.
 - `sweep.py`: cold-run/warm-batch subprocesses, progress, and the completed index.
 - `plot.py`: result aggregation, paired bootstrap medians, and Matplotlib.
 

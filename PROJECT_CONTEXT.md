@@ -659,3 +659,30 @@ Groups are sorted before assignment (device: CPU blue, GPU orange). Remaining
 dimensions and per-query Ns select shades from positions 0.45 through 0.95;
 a single secondary combination uses 0.7. Matching secondary combinations
 use the same palette position across groups. No new config flags are needed.
+
+## Update: 2026-12-01 operator profiling visibility check
+
+The user approved capturing one raw CPU and one raw GPU DuckDB profile before
+finalizing operator coverage. Reusable profiling code belongs in
+`benchmark/profiling/`; profiling-overhead measurement belongs in a separate
+`benchmark/experiments/profiling_overhead/` experiment and must not run during
+ordinary profiling. The overhead experiment is not implemented yet.
+
+`benchmark/profiling/capture_profile.py` captures one selected TPC-H query
+(default Q9) using the active core's cold-start setup, a single worker
+connection, and full execute-and-fetch timing. It saves the raw DuckDB JSON,
+exact SQL, actual engine settings/version, and hardware. A small `QueryCapture`
+dataclass carries the query result internally. Metadata stores measured or
+configured values; fixed methodology is documented in the code/README. The
+extension hashing helper was removed at the user's request because the
+standalone benchmark has no equivalent.
+It does not enable/parse Quent or infer GPU operator coverage. The benchmark
+core and frozen frontend experiment are unchanged. See its README for paired
+CPU/GPU cluster commands; inspect the installed GPU operator tree before
+implementing the complete operator collector or Quent summaries.
+
+Local CPU validation used a fresh SF0.01 database and DuckDB 1.5.6: Q9
+returned 173 rows and exposed 19 operator nodes with timing fields. Artifact
+checks covered SQL/result identity, metadata, and overwrite refusal. This
+workspace has no working NVIDIA driver or local Sirius extension; the GPU
+capture and DuckDB 2.0 behavior remain to be checked on the cluster.
