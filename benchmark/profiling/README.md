@@ -27,6 +27,9 @@ and one query executed on the worker pool. It does not run preceding TPC-H
 queries or warmup. Consequently, this checks visibility for a standalone query;
 it does not reproduce Q9's cache history inside a full Q1–Q22 stream. Fallback,
 resource defaults, GPU count, and I/O setup follow the current benchmark code.
+On GPU workers, metadata queries run with GPU execution temporarily disabled;
+the benchmark's GPU configuration is restored before profiling and timing.
+The temporary `gpu_execution` setting is excluded from recorded engine settings.
 The cache reset flushes the database file and requests eviction with
 `POSIX_FADV_DONTNEED`; this is advisory and eviction remains unverified.
 
@@ -72,3 +75,12 @@ SQL/result-count identity, metadata, and refusal to overwrite an existing
 capture directory. This machine has no working NVIDIA driver or local Sirius
 extension. DuckDB 2.0/Sirius capture and GPU operator visibility still require
 the paired commands above on the cluster.
+
+The first supplied cluster attempt captured CPU Q9 (175 rows at SF10), but
+the GPU process aborted during statement preparation. The original collector
+ran system metadata queries on an already GPU-enabled worker. The collector
+now routes those queries through CPU and restores GPU execution before the
+TPC-H query. Stage messages distinguish metadata, profiler setup, execution,
+and profile retrieval. This is a targeted fix for that dispatch mistake; the
+backtrace did not identify the exact SQL statement, so the GPU retry is still
+needed to establish the abort's cause and validate capture.

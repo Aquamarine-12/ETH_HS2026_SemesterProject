@@ -686,3 +686,12 @@ returned 173 rows and exposed 19 operator nodes with timing fields. Artifact
 checks covered SQL/result identity, metadata, and overwrite refusal. This
 workspace has no working NVIDIA driver or local Sirius extension; the GPU
 capture and DuckDB 2.0 behavior remain to be checked on the cluster.
+
+The user subsequently supplied a successful cluster CPU Q9 capture (175 rows,
+SF10) and a Sirius SIGABRT during statement preparation. A collector bug was
+identified: system metadata SQL ran on a GPU-enabled worker with fallback
+disabled. Metadata queries now temporarily use CPU, then the existing worker
+configuration is restored before profiling/timing. The temporary GPU flag is
+excluded from metadata. Flushed stage messages locate any subsequent failure.
+The backtrace does not prove which statement aborted; a cluster GPU retry is
+required before claiming the cause is confirmed or the GPU capture works.

@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import duckdb
 
 from core import (
-    DEFAULT_SIRIUS_EXTENSION, Device, IoBackend, RunSettings, open_session,
+    DEFAULT_SIRIUS_EXTENSION, Device, IoBackend, RunSettings,
+    configure_connection, open_session,
 )
 from hardware import hardware_info
 from json_io import create_result_directory, write_json
@@ -64,19 +65,28 @@ def enable_profiling(connection: duckdb.DuckDBPyConnection) -> None:
 
 
 def capture_query(
-    connection: duckdb.DuckDBPyConnection, sql: str,
+    connection: duckdb.DuckDBPyConnection, sql: str, device: Device,
 ) -> QueryCapture:
     """Fully executes one query and retrieves its profile on the worker."""
+    # System table functions are CPU metadata, not GPU workload. Restore the
+    # benchmark's worker configuration before enabling profiling or timing.
+    print("Reading engine metadata on CPU...", flush=True)
+    if device == Device.GPU:
+        connection.execute("SET gpu_execution = false")
     version = connection.execute("PRAGMA version").fetchone()
     settings = dict(connection.execute(
         "SELECT name, value FROM duckdb_settings() WHERE name IN "
-        "('threads', 'memory_limit', 'gpu_execution', 'enable_duckdb_fallback')"
+        "('threads', 'memory_limit', 'enable_duckdb_fallback')"
     ).fetchall())
+    configure_connection(connection, device)
+    print("Enabling query profiling...", flush=True)
     enable_profiling(connection)
+    print(f"Executing TPC-H query on {device}...", flush=True)
     start = time.perf_counter()
     rows = connection.execute(sql).fetchall()
     elapsed = time.perf_counter() - start
     # Retrieve before any further SQL can replace the completed query profile.
+    print("Retrieving completed query profile...", flush=True)
     raw = connection.get_profiling_information()
     return QueryCapture(
         profile_json=raw, wall_s=elapsed, row_count=len(rows),
@@ -93,7 +103,7 @@ def capture(args: argparse.Namespace, directory: Path) -> None:
     with open_session(settings, directory / "sirius.yaml") as session:
         sql = session.queries[args.query]
         result = session.pool.submit(
-            capture_query, session.connections[0], sql,
+            capture_query, session.connections[0], sql, settings.device,
         ).result()
     # Validate JSON before publishing, but preserve the returned text verbatim.
     json.loads(result.profile_json)
