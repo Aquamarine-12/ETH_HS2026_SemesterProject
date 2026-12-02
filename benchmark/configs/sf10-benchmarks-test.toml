@@ -12,5 +12,5 @@ results_dir = "results"
 devices = ["cpu", "gpu"]
 warmup_streams = [0, 5]  # Cold cache (0 warmup streams), hot cache (5 streams).
 seeds = ["ASC"]
-connections = [2, 3, 4, 5]
+connections = [2, 4]
 samples = 3
