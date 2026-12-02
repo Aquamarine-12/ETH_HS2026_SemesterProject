@@ -104,6 +104,15 @@ def add_seed_argument(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def add_profile_argument(parser: argparse.ArgumentParser) -> None:
+    """Adds explicit CLI overrides for optional execution profiling."""
+    parser.add_argument(
+        "--profile", action=argparse.BooleanOptionalAction,
+        default=argparse.SUPPRESS,
+        help="Capture every measured query's native profiles (default: off)",
+    )
+
+
 def add_run_arguments(parser: argparse.ArgumentParser) -> None:
     """Adds options for standalone measurements.
 
@@ -124,6 +133,7 @@ def add_run_arguments(parser: argparse.ArgumentParser) -> None:
         "--sirius-extension", type=Path, default=argparse.SUPPRESS
     )
     add_io_backend_argument(parser)
+    add_profile_argument(parser)
     add_warmup_arguments(parser)
     parser.add_argument(
         "--baseline-json",
@@ -166,14 +176,16 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def parse_sweep_arguments(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parses the experiment file and optional sweep overrides."""
+def sweep_argument_parser(include_profile: bool = True) -> argparse.ArgumentParser:
+    """Builds the shared sweep parser for ordinary and paired experiments."""
     parser = argparse.ArgumentParser(
         description="Repeat TPC-H parameter sweeps"
     )
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--samples", type=int)
+    parser.add_argument("--db", type=Path, default=argparse.SUPPRESS)
+    parser.add_argument("--devices", choices=list(Device), nargs="+")
     parser.add_argument("--connections", type=int, nargs="+")
     parser.add_argument(
         "--seed", "--seeds", dest="seeds", nargs="+", type=parse_seed,
@@ -181,11 +193,18 @@ def parse_sweep_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         help="Query orders: ASC, DESC, ASC-DESC, or integer shuffle seeds",
     )
     add_io_backend_argument(parser)
+    if include_profile:
+        add_profile_argument(parser)
     parser.add_argument(
         "--warmup-streams", type=int, nargs="+", default=argparse.SUPPRESS,
         help="Warmup counts to sweep; 0 means cold cache (default: 0)",
     )
-    return parser.parse_args(argv)
+    return parser
+
+
+def parse_sweep_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parses the experiment file and optional sweep overrides."""
+    return sweep_argument_parser().parse_args(argv)
 
 
 def load_sweep_settings(
@@ -193,7 +212,7 @@ def load_sweep_settings(
 ) -> SweepSettings:
     """Resolves sweep values without treating them as single-run overrides."""
     values = read_config(args.config).get("sweep", {})
-    for name in ("connections", "samples", "warmup_streams", "seeds"):
+    for name in ("connections", "samples", "warmup_streams", "seeds", "devices"):
         value = getattr(args, name, None)
         if value is not None:
             values[name] = value

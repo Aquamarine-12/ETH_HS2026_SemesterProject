@@ -741,3 +741,75 @@ quoted telemetry paths, CPU/GPU separation, startup and label/timer ordering,
 native artifact preservation, KvikIO settings, ordinary
 session defaults, and the CLI. These use a stub connection, not local engine
 execution; actual Quent export and UI compatibility require the cluster run.
+
+## Update: 2026-12-02 benchmark profiling and paired overhead experiment
+
+The user confirmed the standalone Quent capture/viewer works on the cluster.
+They authorized integrating profiling into normal benchmark execution with a
+`--profile` flag, then measuring its overhead in a separate one-off driver.
+They explicitly declined profiling comparison plots: the driver produces text
+only. Its time factor is `profiled / ordinary`, with no subtraction of 1 and
+no percentage conversion. A factor of 1 means unchanged; retain factors below 1.
+
+`RunSettings.profile` defaults to false. Benchmark and sweep CLIs accept
+`--profile` / `--no-profile`, overriding `[run].profile`. Collection helpers
+live in `benchmark/profiling/collector.py` without importing the execution core.
+Each measured connection keeps DuckDB profiling active for its whole stream;
+workers copy raw JSON and native HTML before submitting the next SQL query.
+The benchmark owns setup, warmup, synchronization, execution, and timing.
+The standalone visibility script remains available and shares the enable helper.
+
+Profiled results record `profile` and one `profiles_dir` on either device.
+Artifacts are `<result-stem>.profiles/n<N>/stream-<id>/q07.json`, `q07.html`, and
+`timeline.json`, with measured query start/end offsets from the common release.
+Buffers are per worker. Profile export follows engine cleanup; warm batches
+defer export until the entire batch ends, retaining earlier completed captures
+even if a later N fails. Standard result JSON is still saved after each N.
+Query latency remains execute-and-fetch; workload elapsed time also includes
+labeling and native profile retrieval/HTML rendering, including the final
+capture. Retaining profiles in memory can itself affect cache/memory behavior.
+
+GPU configuration now explicitly disables Quent when profiling is off, making
+the ordinary comparison arm unambiguous. Profiling enables Quent at startup,
+with NVTX disabled. Warmup code has no profiling calls or query labels;
+startup-enabled Quent can still record warmup internally. Measured queries
+are labeled `n4_stream0_q7`. A shared warm batch uses one profiling root under
+its first result's stem, with native captures separated by N and GPU traces
+under `quent/`. CPU profiling uses the same directory convention. There is no
+separate `quent_dir` result field. Other resource, fallback, I/O, and visibility
+settings follow the current code; fallback remains disabled.
+
+The execution core and collector share the same `Device` enum from
+`benchmark/device.py`; `core.Device` remains available to existing callers.
+
+`benchmark/experiments/profiling_overhead/run.py` reuses the sweep settings and
+benchmark command construction. It accepts the existing TOML plus device,
+database, order, N, warmup, sample, output, and I/O overrides. Each cold N gets
+adjacent fresh ordinary/profiled processes. Warm comparisons pair entire fresh
+batches, with matching warmup seeds and ascending N histories in both arms.
+Each arm keeps its own N=1 references. A balanced, reproducibly shuffled first-
+arm schedule uses `--order-seed`; actual command/order/duration provenance is
+retained in `pairs.json`, alongside child logs and raw benchmark outputs.
+
+The printed report and identical `summary.txt` show median/min/max paired
+workload factors at each N, matched-stream per-query factors, and full-command
+factors. Query ratios are reduced across streams within each repeat before
+aggregation across independent repeats. Full-command factors cover the whole
+process, including export, and therefore the whole batch for warm runs.
+No CSV, JSON summary statistics, plotting code, or historical frontend
+experiment files are added/changed. JSON provenance contains configured or
+observed values; file-presence sanity checks remain absent.
+
+The config example's paths are relative to its directory. New README commands
+explicitly override `--db data/sf10.duckdb` and `--output results` from
+`benchmark/` when using `configs/sf10-benchmarks.toml`.
+
+Validation: 13 simulated checks passed, including a 32-process paired-driver
+exercise producing 48 per-N results across cold/warm runs, DESC/shuffled orders,
+and repeated on/off arms. Checks covered all 88 N=4 captures, common timeline
+offsets, native-text preservation, profiling-off API silence, setup failure
+without a barrier deadlock, post-cleanup export and later-N failure cleanup,
+GPU startup/labels/shared trace references, sweep/CLI forwarding, standalone
+capture compatibility, paired-before-aggregation arithmetic, and ratios below
+1. These used a simulated connection, not a DuckDB runtime or real GPU. New
+multistream captures and GPU behavior still require cluster DuckDB 2.0 checks.

@@ -60,6 +60,7 @@ results_dir = "results"
 # io_backend = "kvikio"  # GPU only; default: "io_uring"
 # seed = 42
 warmup_streams = 0
+# profile = true  # Capture native query profiles; default: false.
 # baseline_json = "results/cpu-baseline.json"
 
 [sweep]
@@ -200,6 +201,47 @@ The [timing findings](experiments/frontend_overhead_timing/TIMING_FINDINGS.md)
 explain the retained end-to-end timing method. The preserved profiling
 experiment is independent of the active modules and remains unchanged.
 
+## Optional query profiling
+
+Add `--profile` to a benchmark or sweep to capture every measured query's
+native DuckDB 2.0 JSON and HTML. `--no-profile` overrides a configured
+`[run].profile = true`. Profiling defaults to off.
+
+```bash
+python benchmark.py benchmark --db data/sf10.duckdb --device cpu \
+  --connections 4 --seed DESC --profile
+python sweep.py --config configs/sf10-benchmarks.toml --db data/sf10.duckdb \
+  --devices cpu --seed DESC --profile --output results
+```
+
+Artifacts accompany each result as `<stem>.profiles/n4/stream-0/q07.json`,
+`q07.html`, and so on for all queries and streams. Each stream's `timeline.json`
+records query start/end offsets from the shared measurement barrier. Open the
+HTML for any query after execution; Q7 at N=4 has four captures. Native formats
+are retained without conversion.
+
+Query timers retain the execute-and-fetch boundary. Workload elapsed time also
+includes retrieving JSON and rendering HTML between queries, including the
+last query's capture. Profiles are buffered in memory and written after engine
+cleanup; shared warm batches defer this export until all Ns finish. Buffering
+and instrumentation can affect execution and cache state. Results record the
+configured `profile` value and relative artifact paths.
+
+CPU and GPU results record one `profiles_dir`. A warm batch shares its first
+result's profile directory, separating native captures by `n<N>/stream-<id>/`.
+GPU profiling also enables Quent, with NVTX disabled, under `profiles_dir/quent/`.
+Warmup has no profiling calls. Quent is enabled at startup and can still record
+warmup events; measured queries are labeled, for example, `n4_stream0_q7`.
+With profiling off, generated Sirius YAML explicitly disables Quent.
+Fallback, I/O, resource, and GPU visibility settings follow the existing
+benchmark setup.
+
+See [profiling/README.md](profiling/README.md) for the viewer and standalone
+single-query capture. The separate
+[profiling overhead experiment](experiments/profiling_overhead/README.md)
+compares ordinary/profiled executions and produces a text summary of time
+ratios. It does not run during ordinary profiling.
+
 ## Results and figures
 
 Each result contains effective run metadata, QPS, elapsed seconds, optional
@@ -330,6 +372,8 @@ See [RESULTS.md](RESULTS.md) for the JSON fields and aggregation formula.
 - `hardware.py`: CPU/GPU model detection on the measurement node.
 - `profiling/capture_profile.py`: single-query CPU/GPU operator visibility
   check; see [profiling/README.md](profiling/README.md) for capture commands.
+- `profiling/collector.py`: per-worker native query captures used by the benchmark.
+- `experiments/profiling_overhead/run.py`: paired on/off experiment and text summary.
 - `sweep.py`: cold-run/warm-batch subprocesses, progress, and the completed index.
 - `plot.py`: result aggregation, paired bootstrap medians, and Matplotlib.
 
@@ -338,8 +382,9 @@ fails. The generated per-run Sirius YAML sets startup-only admission to the
 larger of the maximum measured N and the warmup stream count for that process.
 This setting has no equivalent runtime `SET`/connection option, so the YAML
 must exist before loading Sirius. The YAML also selects the I/O backend and
-sets `topology.num_gpus: 1` for both backends. Other Sirius defaults, including
-Quent telemetry, remain intact. Scheduler GPU visibility is preserved.
+sets `topology.num_gpus: 1` for both backends. Quent is explicitly enabled by
+`--profile` and disabled otherwise; NVTX capture is disabled. Other Sirius
+defaults and scheduler GPU visibility are preserved.
 
 ## User-local installation
 

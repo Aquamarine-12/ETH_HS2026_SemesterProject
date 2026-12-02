@@ -18,6 +18,7 @@ from cli import (
     load_run_settings,
     load_sweep_settings,
     parse_sweep_arguments,
+    SweepSettings,
 )
 from core import RunSettings
 from json_io import (
@@ -28,10 +29,10 @@ from json_io import (
 )
 
 
-def run_child(
+def benchmark_command(
     settings: RunSettings, connections: list[int] | None = None,
-) -> None:
-    """Launches one measurement or warm batch with the current Python."""
+) -> list[str]:
+    """Builds the benchmark command shared by sweeps and paired experiments."""
     command = [
         sys.executable,
         str(Path(__file__).with_name("benchmark.py")),
@@ -54,12 +55,20 @@ def run_child(
         settings.io_backend,
         "--seed",
         str(settings.seed),
+        "--profile" if settings.profile else "--no-profile",
     ]
     if settings.baseline_json is not None:
         command.extend(["--baseline-json", str(settings.baseline_json)])
     if settings.warmup_streams > 0:
         command.append("--warmup")
-    subprocess.run(command, check=True)
+    return command
+
+
+def run_child(
+    settings: RunSettings, connections: list[int] | None = None,
+) -> None:
+    """Launches one measurement or warm batch with the current Python."""
+    subprocess.run(benchmark_command(settings, connections), check=True)
 
 
 def run_sample(
@@ -115,9 +124,8 @@ def run_sample(
     return entries, (completed, total)
 
 
-def main() -> None:
-    """Runs the sweep and publishes an index after every sample succeeds."""
-    args = parse_sweep_arguments()
+def load_settings(args: argparse.Namespace) -> tuple[RunSettings, SweepSettings]:
+    """Loads shared settings without applying sweep dimensions to one run."""
     # Exclude sweep-only overrides when loading the shared run settings.
     run_values = {
         name: value for name, value in vars(args).items()
@@ -126,6 +134,12 @@ def main() -> None:
     run = load_run_settings(argparse.Namespace(**run_values))
     run = replace(run, output=None, baseline_json=None)
     sweep = load_sweep_settings(args, run)
+    return run, sweep
+
+
+def main() -> None:
+    """Runs the sweep and publishes an index after every sample succeeds."""
+    run, sweep = load_settings(parse_sweep_arguments())
     root = create_result_directory(sweep.output, "sweep")
     write_json(
         root / "settings.json",

@@ -19,6 +19,8 @@ write result JSON. Each file describes one measured workload with N streams.
 | `connections` | Number of concurrent streams, N |
 | `seed` | Integer shuffle seed, `ASC` (default), `DESC`, or `ASC-DESC` |
 | `warmup_streams` | Concurrent warmup streams, independent of N; 0 when disabled |
+| `profile` | Configured profiling state; false by default |
+| `profiles_dir` | Relative profiling root; native captures in `n<N>/stream-<id>/`, GPU Quent traces in `quent/`; shared across a warm batch |
 | `warmup_query_orders` | Shuffled query IDs for each warmup stream; empty when disabled |
 | `role` | `baseline` for an unreferenced N=1 run; otherwise `measurement` |
 | `baseline_json` | Reference path relative to this JSON file, or null |
@@ -33,6 +35,23 @@ Every `streams` entry contains `stream_id` (zero-based), `query_order` (all 22
 query IDs), and `query_latencies_s` (query ID to seconds). JSON object keys
 are strings. Baseline latency keys therefore also become strings on disk.
 Query-result rows are not saved.
+
+With `profile = true`, each worker's native JSON/HTML captures and timeline are
+written under `profiles_dir/n<N>/stream-<id>/`. Timelines contain query start/end
+offsets from the common workload release. Query latency still wraps execute
+and full fetch; workload elapsed time also includes labeling, profile retrieval,
+and HTML rendering between queries, including the final capture. Retained
+profiles are exported after engine cleanup; shared warm batches defer export
+until all Ns finish. Result JSON continues to be saved after each measured N.
+All Ns in a warm batch share the first result's profiling root. On GPU,
+process-wide Quent traces are under its `quent/` subdirectory. Warmup has no
+profiling calls; startup-enabled Quent can still record warmup internally.
+Measured queries carry labels such as `n4_stream0_q7`. DuckDB profiles cover
+measured queries only.
+
+The separate [overhead experiment](experiments/profiling_overhead/README.md)
+reports paired profiled/ordinary time factors with 1 meaning unchanged. It
+does not change the benchmark's existing N=1-relative slowdown formula.
 
 `warmup_streams` defaults to zero, meaning cold cache. For a positive count,
 each warmup stream executes all 22 queries and fully fetches the results.
@@ -51,6 +70,7 @@ Sirius YAML retains the selected backend, admission count, and GPU topology;
 the settings JSON retains the requested selection even for CPU runs, where
 it has no effect. Both I/O backends explicitly set `topology.num_gpus: 1`.
 GPU comparisons require a baseline with a matching recorded I/O backend.
+When a baseline records a profiling state, that state must also match.
 
 The old `baseline` and `isolated_latencies_s` fields are now named
 `baseline_json` and `baseline_latencies_s`. The old `cache_reset` description

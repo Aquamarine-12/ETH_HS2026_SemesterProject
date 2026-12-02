@@ -68,6 +68,7 @@ def index_entry(
         "device": settings.device,
         "connections": settings.connections,
         "warmup_streams": settings.warmup_streams,
+        "profile": settings.profile,
         "seed": settings.seed,
         "role": "baseline" if settings.baseline_json is None else "measurement",
         "included": included,
@@ -84,6 +85,8 @@ def load_baseline(
     if result["connections"] != 1:
         raise ValueError(f"Expected an N=1 baseline: {path}")
     if settings is not None:
+        if "profile" in result and result["profile"] != settings.profile:
+            raise ValueError(f"Baseline profiling setting differs: {path}")
         if result.get("warmup_streams", 0) != settings.warmup_streams:
             raise ValueError(f"Baseline warmup stream count differs: {path}")
         if (
@@ -124,6 +127,7 @@ def result_document(result: BenchmarkResult, output: Path) -> JsonObject:
         "connections": settings.connections,
         "seed": settings.seed,
         "warmup_streams": settings.warmup_streams,
+        "profile": settings.profile,
         "warmup_query_orders": result.warmup_orders,
         "role": "baseline"
         if settings.connections == 1 and settings.baseline_json is None
@@ -148,6 +152,10 @@ def result_document(result: BenchmarkResult, output: Path) -> JsonObject:
     }
     if result.mean_slowdown is not None:
         document["mean_slowdown"] = result.mean_slowdown
+    if result.profile_directory is not None:
+        document["profiles_dir"] = relative_path(
+            result.profile_directory, output.parent,
+        )
     return document
 
 

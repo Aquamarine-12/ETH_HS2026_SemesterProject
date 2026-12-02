@@ -1,5 +1,43 @@
 # Query profiles and GPU traces
 
+## Profile the benchmark workload
+
+Use the normal benchmark entry point for concurrent, ordered streams:
+
+```bash
+python benchmark.py benchmark --db data/sf10.duckdb --device cpu \
+  --connections 4 --seed DESC --profile
+```
+
+This executes all four Q22-to-Q1 streams and retains every query's native JSON
+and HTML. The benchmark prints its result and profile directories. To inspect
+Q7, open `<result-stem>.profiles/n4/stream-0/q07.html` and the equivalent files
+for streams 1, 2, and 3. Each stream's `timeline.json` records execute-and-fetch
+start/end offsets from the common workload release, allowing overlaps to be
+reconstructed. It contains measured/configured values only.
+
+`--profile` also works with `--config`, shared warm batches, and `sweep.py`.
+`--no-profile` overrides `[run].profile = true`; the default is off. The
+collector has no dependency on the benchmark execution core. Each worker owns
+its capture buffer, and native JSON/HTML are retrieved before its next query.
+Profile export waits until engine cleanup, including all Ns in a warm batch.
+Retention, retrieval, and HTML rendering still affect workload timing.
+
+Results record one `profiles_dir` for CPU or GPU profiling. Native captures
+are separated by `n<N>/stream-<id>/`. All Ns in a warm batch share the first
+result's profile directory. GPU benchmark profiling enables Quent with NVTX
+disabled and writes its process-wide traces to `profiles_dir/quent/`.
+Warmup code does not enable DuckDB profiling, label queries, or retrieve
+profiles. Startup-enabled Quent can still record warmup events internally;
+measured queries have labels such as `n4_stream0_q7`.
+Ordinary GPU benchmark runs explicitly disable Quent.
+
+Overhead measurement is a separate, explicitly invoked
+[paired experiment](../experiments/profiling_overhead/README.md), with text-only
+summaries and profiled/ordinary time ratios (1 means unchanged).
+
+## Standalone visibility check
+
 `capture_profile.py` captures one TPC-H query's native DuckDB 2.0 JSON and HTML
 profiling output.
 GPU captures also enable Sirius's Quent exporter automatically, saving its
@@ -35,8 +73,7 @@ the benchmark's GPU configuration is restored before profiling and timing.
 The temporary `gpu_execution` setting is excluded from recorded engine settings.
 GPU captures set `sirius.telemetry.enable_quent: true`,
 `enable_nvtx: false`, and an absolute `output_directory` pointing to the
-capture's `quent/` directory before loading Sirius. Other benchmark callers
-leave telemetry configuration at their existing defaults. The selected query
+capture's `quent/` directory before loading Sirius. The selected query
 is labeled `tpch_q9` (or the requested query number) before profiling and timing.
 The cache reset flushes the database file and requests eviction with
 `POSIX_FADV_DONTNEED`; this is advisory and eviction remains unverified.
@@ -116,6 +153,6 @@ and GPU. The CPU JSON contains 22 operator nodes, while GPU execution appears
 as a result collector and one extension node. HTML presents the available
 DuckDB profile; it cannot reveal unrecorded internal Sirius operators.
 
-The user has since confirmed that native HTML output works on the cluster.
-Automatic Quent collection and viewer compatibility still need a GPU cluster
-run using the updated script and a new output directory.
+The user has confirmed both native HTML output and the standalone Quent viewer
+workflow on the cluster. The new benchmark-integrated multistream collection
+still needs a cluster run using the updated code.

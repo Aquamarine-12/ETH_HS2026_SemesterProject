@@ -24,19 +24,15 @@ from typing import TypeAlias
 
 import duckdb
 
+from device import Device
+from profiling.collector import StreamProfiler, enable_profiling
+
 Queries: TypeAlias = dict[int, str]
 QueryOrder: TypeAlias = list[int]
 QueryLatencies: TypeAlias = dict[int, float]
 DEFAULT_SIRIUS_EXTENSION = (
     Path.home() / ".local/lib/sirius/duckdb-2.0.0/sirius.duckdb_extension"
 )
-
-
-class Device(StrEnum):
-    """Selects the execution backend."""
-
-    CPU = "cpu"
-    GPU = "gpu"
 
 
 class IoBackend(StrEnum):
@@ -72,6 +68,7 @@ class RunSettings:
     output: Path | None = None
     results_dir: Path = Path("results")
     sample: int = 1
+    profile: bool = False
 
 
 @dataclass
@@ -80,6 +77,7 @@ class StreamResult:
 
     latencies: QueryLatencies
     finished_at: float
+    profiler: StreamProfiler | None = None
 
 
 @dataclass
@@ -97,6 +95,7 @@ class BenchmarkResult:
     process_id: int
     cpu_fallback: bool = False
     warmup_orders: list[QueryOrder] = field(default_factory=list)
+    profile_directory: Path | None = None
 
 
 @dataclass
@@ -107,6 +106,7 @@ class BenchmarkSession:
     duckdb_version: str
     connections: list[duckdb.DuckDBPyConnection]
     pool: ThreadPoolExecutor
+    profile_directory: Path | None = None
 
 
 def generate_tables(database: Path, scale_factor: float) -> None:
@@ -167,9 +167,9 @@ def reset_database_cache(database: Path) -> None:
 def sirius_config_yaml(
     connections: int,
     io_backend: IoBackend,
-    telemetry_directory: Path | None = None,
+    profile_directory: Path | None = None,
 ) -> str:
-    """Builds startup YAML, optionally enabling profiling telemetry."""
+    """Builds startup YAML, nesting GPU traces under the profiling root."""
     # Older Sirius names its native io_uring backend "sirius"; newer builds
     # retain that name as an alias for "native".
     backend = "sirius" if io_backend == IoBackend.IO_URING else "kvikio"
@@ -178,13 +178,15 @@ def sirius_config_yaml(
         "  topology:\n    num_gpus: 1\n"
         f"  executor:\n    scan_manager:\n      backend: {backend}\n"
     )
-    if telemetry_directory is not None:
+    config += (
+        "  telemetry:\n"
+        f"    enable_quent: {str(profile_directory is not None).lower()}\n"
+        "    enable_nvtx: false\n"
+    )
+    if profile_directory is not None:
         # JSON string quoting also produces a valid YAML path scalar.
-        output_directory = json.dumps(str(telemetry_directory.resolve()))
-        config += (
-            "  telemetry:\n    enable_quent: true\n    enable_nvtx: false\n"
-            f"    output_directory: {output_directory}\n"
-        )
+        output_directory = json.dumps(str((profile_directory / "quent").resolve()))
+        config += f"    output_directory: {output_directory}\n"
     return config
 
 
@@ -194,7 +196,7 @@ def load_sirius(
     connections: int,
     config_path: Path,
     io_backend: IoBackend = IoBackend.IO_URING,
-    telemetry_directory: Path | None = None,
+    profile_directory: Path | None = None,
 ) -> None:
     """Initializes Sirius with admission for all concurrent streams."""
     if not extension.is_file():
@@ -202,8 +204,10 @@ def load_sirius(
     # Admission is startup-only YAML, with no SET/connect(config=...) option.
     # Write it before LOAD initializes the shared Sirius runtime.
     config_path.parent.mkdir(parents=True, exist_ok=True)
+    if profile_directory is not None:
+        (profile_directory / "quent").mkdir(parents=True, exist_ok=True)
     config_path.write_text(
-        sirius_config_yaml(connections, io_backend, telemetry_directory),
+        sirius_config_yaml(connections, io_backend, profile_directory),
         encoding="utf-8",
     )
     os.environ["SIRIUS_CONFIG_FILE"] = str(config_path.resolve())
@@ -231,15 +235,21 @@ def run_stream(
     queries: Queries,
     order: QueryOrder,
     barrier: threading.Barrier,
+    profiler: StreamProfiler | None = None,
 ) -> StreamResult:
     """Measures query execution and full fetch after synchronized release."""
     barrier.wait()
     timings: QueryLatencies = {}
     for query_id in order:
+        if profiler is not None:
+            profiler.before_query(connection, query_id)
         start = time.perf_counter()
         connection.execute(queries[query_id]).fetchall()
-        timings[query_id] = time.perf_counter() - start
-    return StreamResult(timings, time.perf_counter())
+        finished = time.perf_counter()
+        timings[query_id] = finished - start
+        if profiler is not None:
+            profiler.capture(connection, query_id, start, finished)
+    return StreamResult(timings, time.perf_counter(), profiler)
 
 
 def run_warmup(
@@ -252,7 +262,7 @@ def run_warmup(
     barrier = threading.Barrier(len(orders))
     futures = [
         session.pool.submit(
-            run_warmup_stream, connection, session.queries, order, barrier
+            run_warmup_stream, connection, session.queries, order, barrier,
         )
         for connection, order in zip(session.connections, orders)
     ]
@@ -278,19 +288,28 @@ def measure_streams(
     connections: list[duckdb.DuckDBPyConnection],
     queries: Queries,
     orders: list[QueryOrder],
+    profilers: list[StreamProfiler] | None = None,
 ) -> tuple[list[StreamResult], float]:
     """Times measurement release to final completion on existing workers."""
+    # Configure idle connections before submitting workers. Setup failure must
+    # not strand other workers waiting at the starting barrier.
+    if profilers is not None:
+        for connection in connections[:len(orders)]:
+            enable_profiling(connection)
     started_at = 0.0
 
     def mark_start() -> None:
         """Records measurement start before any worker leaves the barrier."""
         nonlocal started_at
         started_at = time.perf_counter()
+        for profiler in profilers or []:
+            profiler.started_at = started_at
 
     barrier = threading.Barrier(len(orders), action=mark_start)
     futures = [
-        pool.submit(run_stream, connection, queries, order, barrier)
-        for connection, order in zip(connections, orders)
+        pool.submit(run_stream, connection, queries, order, barrier,
+                    profilers[index] if profilers is not None else None)
+        for index, (connection, order) in enumerate(zip(connections, orders))
     ]
     results = [future.result() for future in futures]
     elapsed = max(stream.finished_at for stream in results) - started_at
@@ -315,7 +334,7 @@ def initialize_database(
     root: duckdb.DuckDBPyConnection,
     settings: RunSettings,
     sirius_config: Path,
-    telemetry_directory: Path | None = None,
+    profile_directory: Path | None = None,
 ) -> tuple[Queries, str]:
     """Loads the backend and reads metadata before any timed work."""
     if settings.device == Device.GPU:
@@ -326,7 +345,7 @@ def initialize_database(
         load_sirius(
             root, settings.sirius_extension, admission,
             sirius_config, settings.io_backend,
-            telemetry_directory=telemetry_directory,
+            profile_directory=profile_directory,
         )
     return load_queries(root), root.execute("PRAGMA version").fetchone()[0]
 
@@ -345,23 +364,26 @@ def connect_database(settings: RunSettings) -> duckdb.DuckDBPyConnection:
 def open_session(
     settings: RunSettings,
     sirius_config: Path,
-    telemetry_directory: Path | None = None,
+    profile_directory: Path | None = None,
 ) -> Generator[BenchmarkSession, None, None]:
-    """Evicts once and opens shared engine resources outside measurement."""
+    """Opens shared resources with one profiling root for either backend."""
     print("Requesting database-file cache eviction...", flush=True)
     reset_database_cache(settings.db)
+    if settings.profile and profile_directory is None:
+        profile_directory = sirius_config.with_suffix("").with_suffix(".profiles")
     with ExitStack() as stack:
         root = stack.enter_context(connect_database(settings))
         queries, version = initialize_database(
             root, settings, sirius_config,
-            telemetry_directory=telemetry_directory,
+            profile_directory=profile_directory,
         )
         count = max(settings.connections, settings.warmup_streams)
         connections = [stack.enter_context(root.cursor()) for _ in range(count)]
         for connection in connections:
             configure_connection(connection, settings.device)
         pool = stack.enter_context(ThreadPoolExecutor(max_workers=count))
-        yield BenchmarkSession(queries, version, connections, pool)
+        yield BenchmarkSession(queries, version, connections, pool,
+                               profile_directory)
 
 
 def measure_workload(
@@ -375,8 +397,13 @@ def measure_workload(
         list(session.queries), settings.connections, settings.seed
     )
     print(f"Measuring {len(orders)} {settings.device} streams...", flush=True)
+    profilers = (
+        [StreamProfiler(settings.connections, index, settings.device)
+         for index in range(settings.connections)]
+        if settings.profile else None
+    )
     streams, elapsed = measure_streams(
-        session.pool, session.connections, session.queries, orders
+        session.pool, session.connections, session.queries, orders, profilers,
     )
     count = sum(len(stream.latencies) for stream in streams)
     return BenchmarkResult(
@@ -390,6 +417,7 @@ def measure_workload(
         duckdb_version=session.duckdb_version,
         process_id=os.getpid(),
         warmup_orders=warmup_orders,
+        profile_directory=session.profile_directory,
     )
 
 

@@ -27,6 +27,7 @@ from core import (
 )
 from hardware import hardware_info
 from json_io import create_result_directory, write_json
+from profiling.collector import enable_profiling
 
 
 @dataclass
@@ -55,12 +56,6 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path,
                         help="New artifact directory; defaults to results/profile-...")
     return parser.parse_args()
-
-
-def enable_profiling(connection: duckdb.DuckDBPyConnection) -> None:
-    """Enables all available metrics, retaining the engine's raw schema."""
-    connection.execute("SET tracked_metrics = ['*']")
-    connection.execute("SET enable_profiling = 'no_output'")
 
 
 def capture_query(
