@@ -130,12 +130,9 @@ def capture(args: argparse.Namespace, directory: Path) -> None:
     settings = RunSettings(db=args.db.expanduser().resolve(), device=args.device,
                            connections=1, warmup_streams=0,
                            sirius_extension=args.sirius_extension.expanduser(),
-                           io_backend=args.io_backend)
-    telemetry_directory = directory / "quent" if args.device == Device.GPU else None
-    if telemetry_directory is not None:
-        telemetry_directory.mkdir()
+                           io_backend=args.io_backend, profile=True)
     with open_session(settings, directory / "sirius.yaml",
-                      telemetry_directory=telemetry_directory) as session:
+                      profile_directory=directory) as session:
         sql = session.queries[args.query]
         result = session.pool.submit(
             capture_query, session.connections[0], sql, settings.device, args.query,
