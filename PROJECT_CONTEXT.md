@@ -813,3 +813,17 @@ GPU startup/labels/shared trace references, sweep/CLI forwarding, standalone
 capture compatibility, paired-before-aggregation arithmetic, and ratios below
 1. These used a simulated connection, not a DuckDB runtime or real GPU. New
 multistream captures and GPU behavior still require cluster DuckDB 2.0 checks.
+
+## Update: 2026-12-06 io_uring versus KvikIO experiment archive
+
+`benchmark/experiments/io_uring_vs_kvikio/` preserves the reported SF10 N=1
+comparison on `sgs-gpu01` with an RTX 3090, DuckDB 2.0.0, and Sirius
+`73ed20b1c8`. Six fresh-process pairs alternated backend order, with ASC
+queries, no warmup, and no profiling. The supplied workload factor
+`kvikio.elapsed_s / io_uring.elapsed_s` had median 1.874 and range
+1.795–1.943. The folder contains the full supplied rounded summary,
+methodology/environment notes, a reproduction runner, and a standard-library
+summarizer. Original raw JSON remains on the cluster; the repeated run's
+directory suffix was not supplied. Profiles and warm/concurrent comparisons
+were proposed but have not been supplied for this experiment. The archived
+runner uses the active benchmark rather than a frozen source copy.
