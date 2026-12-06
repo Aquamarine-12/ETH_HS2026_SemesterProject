@@ -53,18 +53,19 @@ For each repeat:
 ```text
 workload_ratio = profiled.elapsed_s / ordinary.elapsed_s
 command_ratio = profiled_process_seconds / ordinary_process_seconds
-query_ratio[stream, q] = profiled_latency[stream, q] / ordinary_latency[stream, q]
+query_ratio[q] = mean(profiled_latency[:, q]) / mean(ordinary_latency[:, q])
 ```
 
 There is no subtraction or percentage conversion. `1.0000x` means unchanged,
 `1.1000x` means 10% longer, and `0.9000x` means 10% shorter. Values below 1
 are retained; they may reflect measurement variation or changed contention.
 
-Ratios are calculated within pairs before aggregation. The text report shows
-median and observed min/max across repeated pairs, not confidence intervals.
-For each query it first takes the median across matched streams within a pair,
-then summarizes those independent pair-level values across repetitions.
-Streams sharing a run are not treated as independent repetitions.
+For each query, average across streams separately in each arm, then divide
+the profiled mean by the ordinary mean. A stream can encounter different
+query overlap in the two runs, so grouping by arm before dividing avoids
+making the ratio depend on which stream ID experienced a slow execution.
+The report shows the median and observed min/max of the resulting ratios
+across independent pairs. The min and max describe the observed runs.
 
 Query latency is execute-and-fetch time. Workload time additionally includes
 query labeling and profile retrieval/HTML rendering between queries, including

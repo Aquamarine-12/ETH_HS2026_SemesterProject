@@ -792,10 +792,13 @@ arm schedule uses `--order-seed`; actual command/order/duration provenance is
 retained in `pairs.json`, alongside child logs and raw benchmark outputs.
 
 The printed report and identical `summary.txt` show median/min/max paired
-workload factors at each N, matched-stream per-query factors, and full-command
-factors. Query ratios are reduced across streams within each repeat before
-aggregation across independent repeats. Full-command factors cover the whole
-process, including export, and therefore the whole batch for warm runs.
+workload factors at each N, per-query factors, and full-command factors.
+The per-query method was updated on 2026-12-06. Each pair divides the mean
+profiled latency by the mean ordinary latency for that query across streams.
+The median and range are then calculated across independent pairs. The
+archived experiment summary was regenerated from the saved cluster results.
+Full-command factors cover the whole process, including export, and therefore
+the whole batch for warm runs.
 No CSV, JSON summary statistics, plotting code, or historical frontend
 experiment files are added/changed. JSON provenance contains configured or
 observed values; file-presence sanity checks remain absent.

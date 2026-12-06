@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, replace
 from itertools import product
 from pathlib import Path
 import random
-from statistics import median
+from statistics import mean, median
 import subprocess
 import sys
 import time
@@ -54,7 +54,7 @@ class Pair:
 
 @dataclass
 class Ratios:
-    """Keeps one repeat's workload ratio and matched stream/query ratios."""
+    """Keeps one repeat's workload times and query latency ratios."""
 
     ordinary_s: float
     profiled_s: float
@@ -180,13 +180,23 @@ def pair_document(pair: Pair, root: Path) -> dict[str, object]:
     }
 
 
+def mean_query_latencies(result: JsonObject) -> dict[int, float]:
+    """Averages each query's latency across streams in one run."""
+    latencies: dict[int, list[float]] = defaultdict(list)
+    for stream in result["streams"]:
+        for query, latency in stream["query_latencies_s"].items():
+            latencies[int(query)].append(latency)
+    return {query: mean(values) for query, values in latencies.items()}
+
+
 def query_ratios(ordinary: JsonObject, profiled: JsonObject) -> dict[int, float]:
-    """Uses a median across matched streams for each query within one repeat."""
-    ratios: dict[int, list[float]] = defaultdict(list)
-    for off, on in zip(ordinary["streams"], profiled["streams"], strict=True):
-        for query, latency in off["query_latencies_s"].items():
-            ratios[int(query)].append(on["query_latencies_s"][query] / latency)
-    return {query: median(values) for query, values in ratios.items()}
+    """Divides the profiled and ordinary mean query latencies within a pair."""
+    ordinary_means = mean_query_latencies(ordinary)
+    profiled_means = mean_query_latencies(profiled)
+    return {
+        query: profiled_means[query] / latency
+        for query, latency in ordinary_means.items()
+    }
 
 
 def ratio_text(values: list[float]) -> str:
@@ -218,6 +228,7 @@ def summarize(pairs: list[Pair]) -> str:
     """Builds a text report using pair-level ratios before aggregation."""
     workloads, commands = collect_ratios(pairs)
     lines = ["Profiled / ordinary time ratios (1.0000x = unchanged)",
+             "Query ratios divide mean stream latencies within each pair.",
              "Ranges describe observed paired repeats, not confidence intervals."]
     for (device, warmup, seed, count), repeats in sorted(workloads.items()):
         lines.extend([
