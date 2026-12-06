@@ -11,3 +11,4 @@ __pycache__/
 /benchmark/data/
 /benchmark/results/
 cod__git.code-workspace
+benchmark/log/*
