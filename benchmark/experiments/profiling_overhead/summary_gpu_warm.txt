@@ -1,0 +1,121 @@
+(tpch-bench-gpu03) ahurjui@sgs-gpu01:~/projects/ETH_HS2026_SemesterProject/benchmark$ cd ~/projects/ETH_HS2026_SemesterProject/benchmark
+python experiments/profiling_overhead/run.py \
+  --config configs/sf10-benchmarks-test-profiling.toml \
+  --db data/sf10.duckdb --output results \
+  --devices gpu --warmup-streams 5 --seed ASC \
+  --connections 2 4 --samples 10
+gpu warmup=5 order=ASC sample=1
+  on: N=[1, 2, 4]
+  off: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=2
+  off: N=[1, 2, 4]
+  on: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=3
+  on: N=[1, 2, 4]
+  off: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=4
+  on: N=[1, 2, 4]
+  off: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=5
+  on: N=[1, 2, 4]
+  off: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=6
+  off: N=[1, 2, 4]
+  on: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=7
+  off: N=[1, 2, 4]
+  on: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=8
+  off: N=[1, 2, 4]
+  on: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=9
+  on: N=[1, 2, 4]
+  off: N=[1, 2, 4]
+gpu warmup=5 order=ASC sample=10
+  off: N=[1, 2, 4]
+  on: N=[1, 2, 4]
+Profiled / ordinary time ratios (1.0000x = unchanged)
+Query ratios divide mean stream latencies within each pair.
+Ranges describe observed paired repeats, not confidence intervals.
+
+gpu warmup=5 order=ASC N=1 (10 pairs)
+  Workload: 1.0535x [min 0.7749x, max 1.2834x]
+  Median seconds: off=3.697953, on=3.627998
+  Q01 latency: 1.0250x [min 0.7514x, max 1.2095x]
+  Q02 latency: 1.0401x [min 0.8593x, max 1.2623x]
+  Q03 latency: 1.0617x [min 0.7524x, max 1.4724x]
+  Q04 latency: 1.0226x [min 0.8626x, max 1.3062x]
+  Q05 latency: 1.0046x [min 0.8614x, max 1.3197x]
+  Q06 latency: 1.0838x [min 0.8032x, max 1.3085x]
+  Q07 latency: 1.0209x [min 0.7744x, max 1.2231x]
+  Q08 latency: 0.9659x [min 0.8475x, max 1.3045x]
+  Q09 latency: 1.0442x [min 0.7105x, max 1.2822x]
+  Q10 latency: 1.0376x [min 0.7991x, max 1.4367x]
+  Q11 latency: 1.0456x [min 0.7129x, max 1.3609x]
+  Q12 latency: 1.0276x [min 0.7802x, max 1.4130x]
+  Q13 latency: 0.9661x [min 0.5870x, max 1.2901x]
+  Q14 latency: 0.9672x [min 0.7174x, max 1.5335x]
+  Q15 latency: 1.0094x [min 0.7015x, max 1.2073x]
+  Q16 latency: 1.0606x [min 0.8941x, max 1.1791x]
+  Q17 latency: 0.9986x [min 0.7514x, max 1.3287x]
+  Q18 latency: 1.0215x [min 0.7747x, max 1.2851x]
+  Q19 latency: 1.0354x [min 0.7840x, max 1.2779x]
+  Q20 latency: 1.0547x [min 0.7013x, max 1.4663x]
+  Q21 latency: 1.0496x [min 0.6974x, max 1.3076x]
+  Q22 latency: 1.2028x [min 0.8071x, max 1.5632x]
+
+gpu warmup=5 order=ASC N=2 (10 pairs)
+  Workload: 1.0777x [min 0.7610x, max 1.1811x]
+  Median seconds: off=4.734459, on=4.877357
+  Q01 latency: 1.0638x [min 0.7972x, max 1.2451x]
+  Q02 latency: 1.0756x [min 0.7985x, max 1.3005x]
+  Q03 latency: 1.0119x [min 0.7164x, max 1.3694x]
+  Q04 latency: 1.0930x [min 0.7024x, max 1.3152x]
+  Q05 latency: 1.0924x [min 0.6771x, max 1.2757x]
+  Q06 latency: 0.9509x [min 0.7746x, max 1.3166x]
+  Q07 latency: 0.9289x [min 0.5790x, max 1.2896x]
+  Q08 latency: 1.0625x [min 0.7870x, max 1.3224x]
+  Q09 latency: 1.0393x [min 0.5358x, max 1.2542x]
+  Q10 latency: 1.1046x [min 0.8880x, max 1.1615x]
+  Q11 latency: 1.0236x [min 0.7842x, max 1.6152x]
+  Q12 latency: 1.0443x [min 0.5686x, max 1.1849x]
+  Q13 latency: 1.0624x [min 0.5852x, max 1.4550x]
+  Q14 latency: 1.1224x [min 0.6830x, max 1.5679x]
+  Q15 latency: 0.9277x [min 0.7687x, max 1.4475x]
+  Q16 latency: 0.9908x [min 0.8966x, max 1.1830x]
+  Q17 latency: 1.0362x [min 0.7250x, max 1.3275x]
+  Q18 latency: 1.0107x [min 0.7289x, max 1.1982x]
+  Q19 latency: 1.0199x [min 0.6303x, max 1.6916x]
+  Q20 latency: 1.0451x [min 0.7575x, max 1.3109x]
+  Q21 latency: 1.0867x [min 0.7311x, max 1.4306x]
+  Q22 latency: 1.0576x [min 0.6647x, max 1.3513x]
+
+gpu warmup=5 order=ASC N=4 (10 pairs)
+  Workload: 1.0339x [min 0.8264x, max 1.1623x]
+  Median seconds: off=8.510338, on=8.063133
+  Q01 latency: 1.0262x [min 0.7855x, max 1.2612x]
+  Q02 latency: 0.9851x [min 0.5207x, max 1.2787x]
+  Q03 latency: 0.9849x [min 0.7790x, max 1.6097x]
+  Q04 latency: 1.0181x [min 0.6876x, max 1.1509x]
+  Q05 latency: 0.9126x [min 0.6004x, max 1.1721x]
+  Q06 latency: 0.9436x [min 0.7040x, max 1.6696x]
+  Q07 latency: 0.9403x [min 0.6595x, max 1.1801x]
+  Q08 latency: 1.0359x [min 0.6353x, max 1.2456x]
+  Q09 latency: 1.0207x [min 0.7752x, max 1.4308x]
+  Q10 latency: 1.0569x [min 0.7592x, max 1.3843x]
+  Q11 latency: 1.0410x [min 0.5505x, max 2.0768x]
+  Q12 latency: 1.1008x [min 0.8661x, max 1.3472x]
+  Q13 latency: 0.9213x [min 0.6656x, max 1.2574x]
+  Q14 latency: 0.9853x [min 0.7033x, max 1.4041x]
+  Q15 latency: 1.1063x [min 0.7289x, max 1.2686x]
+  Q16 latency: 0.8502x [min 0.6733x, max 1.5209x]
+  Q17 latency: 1.0705x [min 0.8235x, max 1.1923x]
+  Q18 latency: 0.9751x [min 0.7872x, max 1.4806x]
+  Q19 latency: 1.0050x [min 0.7092x, max 1.3695x]
+  Q20 latency: 1.0526x [min 0.7577x, max 1.3161x]
+  Q21 latency: 1.0157x [min 0.8337x, max 1.3711x]
+  Q22 latency: 1.0093x [min 0.6703x, max 1.2562x]
+
+Full command time ratios (including setup/export):
+  gpu warmup=5 order=ASC N=[1, 2, 4]: 1.0499x [min 0.8905x, max 1.1700x]
+Results: /home/ahurjui/projects/ETH_HS2026_SemesterProject/benchmark/results/profiling-overhead-20261206-202933-134299
