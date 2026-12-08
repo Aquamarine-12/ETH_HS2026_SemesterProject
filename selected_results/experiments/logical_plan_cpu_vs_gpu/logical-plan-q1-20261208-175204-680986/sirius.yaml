@@ -1,0 +1,10 @@
+sirius:
+  max_concurrent_queries: 1
+  topology:
+    num_gpus: 1
+  executor:
+    scan_manager:
+      backend: sirius
+  telemetry:
+    enable_quent: false
+    enable_nvtx: false

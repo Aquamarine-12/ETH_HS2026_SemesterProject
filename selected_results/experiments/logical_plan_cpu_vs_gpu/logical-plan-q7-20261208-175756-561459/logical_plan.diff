@@ -1,0 +1,370 @@
+--- cpu.json
++++ gpu.json
+@@ -12,225 +12,140 @@
+                       {
+                         "children": [
+                           {
++                            "children": [],
++                            "extra_info": {
++                              "Estimated Cardinality": "15000000",
++                              "Filters": "",
++                              "Table": "sf10.main.orders",
++                              "Type": "Sequential Scan"
++                            },
++                            "name": "SEQ_SCAN"
++                          },
++                          {
+                             "children": [
++                              {
++                                "children": [],
++                                "extra_info": {
++                                  "Estimated Cardinality": "11997210",
++                                  "Filters": "((l_shipdate >= '1995-01-01'::DATE) AND (l_shipdate <= '1996-12-31'::DATE))",
++                                  "Table": "sf10.main.lineitem",
++                                  "Type": "Sequential Scan"
++                                },
++                                "name": "SEQ_SCAN"
++                              },
+                               {
+                                 "children": [
+                                   {
+-                                    "children": [
+-                                      {
+-                                        "children": [
+-                                          {
+-                                            "children": [
+-                                              {
+-                                                "children": [],
+-                                                "extra_info": {
+-                                                  "Estimated Cardinality": "15000000",
+-                                                  "Filters": "",
+-                                                  "Table": "sf10.main.orders",
+-                                                  "Type": "Sequential Scan"
+-                                                },
+-                                                "name": "SEQ_SCAN"
+-                                              }
+-                                            ],
+-                                            "extra_info": {
+-                                              "Estimated Cardinality": "15000000",
+-                                              "Expressions": [
+-                                                "CAST(#0 AS INTEGER)",
+-                                                "#1"
+-                                              ]
+-                                            },
+-                                            "name": "PROJECTION"
+-                                          },
+-                                          {
+-                                            "children": [
+-                                              {
+-                                                "children": [
+-                                                  {
+-                                                    "children": [],
+-                                                    "extra_info": {
+-                                                      "Estimated Cardinality": "11997210",
+-                                                      "Filters": "((l_shipdate >= '1995-01-01'::DATE) AND (l_shipdate <= '1996-12-31'::DATE))",
+-                                                      "Table": "sf10.main.lineitem",
+-                                                      "Type": "Sequential Scan"
+-                                                    },
+-                                                    "name": "SEQ_SCAN"
+-                                                  },
+-                                                  {
+-                                                    "children": [
+-                                                      {
+-                                                        "children": [],
+-                                                        "extra_info": {
+-                                                          "Estimated Cardinality": "100000",
+-                                                          "Filters": "",
+-                                                          "Table": "sf10.main.supplier",
+-                                                          "Type": "Sequential Scan"
+-                                                        },
+-                                                        "name": "SEQ_SCAN"
+-                                                      },
+-                                                      {
+-                                                        "children": [
+-                                                          {
+-                                                            "children": [],
+-                                                            "extra_info": {
+-                                                              "Estimated Cardinality": "25",
+-                                                              "Filters": "optional: ((n_name = 'FRANCE') OR (n_name = 'GERMANY'))",
+-                                                              "Table": "sf10.main.nation",
+-                                                              "Type": "Sequential Scan"
+-                                                            },
+-                                                            "name": "SEQ_SCAN"
+-                                                          }
+-                                                        ],
+-                                                        "extra_info": {
+-                                                          "Estimated Cardinality": "5",
+-                                                          "Expressions": "((n_name = 'FRANCE') OR (n_name = 'GERMANY'))"
+-                                                        },
+-                                                        "name": "FILTER"
+-                                                      }
+-                                                    ],
+-                                                    "extra_info": {
+-                                                      "Conditions": "(s_nationkey = n_nationkey)",
+-                                                      "Estimated Cardinality": "19230",
+-                                                      "Join Type": "INNER"
+-                                                    },
+-                                                    "name": "COMPARISON_JOIN"
+-                                                  }
+-                                                ],
+-                                                "extra_info": {
+-                                                  "Conditions": "(l_suppkey = s_suppkey)",
+-                                                  "Estimated Cardinality": "2402511",
+-                                                  "Join Type": "INNER"
+-                                                },
+-                                                "name": "COMPARISON_JOIN"
+-                                              }
+-                                            ],
+-                                            "extra_info": {
+-                                              "Estimated Cardinality": "2402511",
+-                                              "Expressions": [
+-                                                "CAST(#0 AS INTEGER)",
+-                                                "#1",
+-                                                "#2",
+-                                                "#3",
+-                                                "__internal_compress_string_uhugeint(#4)"
+-                                              ]
+-                                            },
+-                                            "name": "PROJECTION"
+-                                          }
+-                                        ],
+-                                        "extra_info": {
+-                                          "Conditions": "(o_orderkey = l_orderkey)",
+-                                          "Estimated Cardinality": "1612653",
+-                                          "Join Type": "INNER"
+-                                        },
+-                                        "name": "COMPARISON_JOIN"
+-                                      }
+-                                    ],
++                                    "children": [],
+                                     "extra_info": {
+-                                      "Estimated Cardinality": "1612653",
+-                                      "Expressions": [
+-                                        "#0",
+-                                        "__internal_decompress_string(#4)",
+-                                        "#1",
+-                                        "#2",
+-                                        "#3"
+-                                      ]
++                                      "Estimated Cardinality": "100000",
++                                      "Filters": "",
++                                      "Table": "sf10.main.supplier",
++                                      "Type": "Sequential Scan"
+                                     },
+-                                    "name": "PROJECTION"
++                                    "name": "SEQ_SCAN"
+                                   },
+                                   {
+                                     "children": [
+                                       {
+                                         "children": [],
+                                         "extra_info": {
+-                                          "Estimated Cardinality": "1500000",
+-                                          "Filters": "(c_custkey <= 1499999)",
+-                                          "Table": "sf10.main.customer",
++                                          "Estimated Cardinality": "25",
++                                          "Filters": "optional: ((n_name = 'FRANCE') OR (n_name = 'GERMANY'))",
++                                          "Table": "sf10.main.nation",
+                                           "Type": "Sequential Scan"
+                                         },
+                                         "name": "SEQ_SCAN"
+-                                      },
+-                                      {
+-                                        "children": [
+-                                          {
+-                                            "children": [],
+-                                            "extra_info": {
+-                                              "Estimated Cardinality": "25",
+-                                              "Filters": "optional: ((n_name = 'GERMANY') OR (n_name = 'FRANCE'))",
+-                                              "Table": "sf10.main.nation",
+-                                              "Type": "Sequential Scan"
+-                                            },
+-                                            "name": "SEQ_SCAN"
+-                                          }
+-                                        ],
+-                                        "extra_info": {
+-                                          "Estimated Cardinality": "25",
+-                                          "Expressions": "((n_name = 'GERMANY') OR (n_name = 'FRANCE'))"
+-                                        },
+-                                        "name": "FILTER"
+                                       }
+                                     ],
+                                     "extra_info": {
+-                                      "Conditions": "(c_nationkey = n_nationkey)",
+-                                      "Estimated Cardinality": "288461",
+-                                      "Join Type": "INNER"
++                                      "Estimated Cardinality": "5",
++                                      "Expressions": "((n_name = 'FRANCE') OR (n_name = 'GERMANY'))"
+                                     },
+-                                    "name": "COMPARISON_JOIN"
++                                    "name": "FILTER"
+                                   }
+                                 ],
+                                 "extra_info": {
+-                                  "Conditions": [
+-                                    "(o_custkey = c_custkey)",
+-                                    "(((n_name = 'FRANCE') AND (n_name = 'GERMANY')) OR ((n_name = 'GERMANY') AND (n_name = 'FRANCE')))"
+-                                  ],
+-                                  "Estimated Cardinality": "62519",
++                                  "Conditions": "(s_nationkey = n_nationkey)",
++                                  "Estimated Cardinality": "19230",
+                                   "Join Type": "INNER"
+                                 },
+                                 "name": "COMPARISON_JOIN"
+                               }
+                             ],
+                             "extra_info": {
+-                              "Estimated Cardinality": "62519",
+-                              "Expressions": [
+-                                "__internal_compress_string_uhugeint(#0)",
+-                                "#1",
+-                                "#2",
+-                                "#3",
+-                                "__internal_compress_string_uhugeint(#4)"
+-                              ]
++                              "Conditions": "(l_suppkey = s_suppkey)",
++                              "Estimated Cardinality": "2402511",
++                              "Join Type": "INNER"
+                             },
+-                            "name": "PROJECTION"
++                            "name": "COMPARISON_JOIN"
+                           }
+                         ],
+                         "extra_info": {
+-                          "Estimated Cardinality": "61156",
+-                          "Expressions": "sum((l_extendedprice * (1.00 - l_discount)))",
+-                          "Groups": [
+-                            "supp_nation",
+-                            "cust_nation",
+-                            "__internal_compress_integral_utinyint(\"year\"(l_shipdate), 1992)"
+-                          ]
++                          "Conditions": "(o_orderkey = l_orderkey)",
++                          "Estimated Cardinality": "1612653",
++                          "Join Type": "INNER"
+                         },
+-                        "name": "AGGREGATE"
++                        "name": "COMPARISON_JOIN"
++                      },
++                      {
++                        "children": [
++                          {
++                            "children": [],
++                            "extra_info": {
++                              "Estimated Cardinality": "1500000",
++                              "Filters": "(c_custkey <= 1499999)",
++                              "Table": "sf10.main.customer",
++                              "Type": "Sequential Scan"
++                            },
++                            "name": "SEQ_SCAN"
++                          },
++                          {
++                            "children": [
++                              {
++                                "children": [],
++                                "extra_info": {
++                                  "Estimated Cardinality": "25",
++                                  "Filters": "optional: ((n_name = 'GERMANY') OR (n_name = 'FRANCE'))",
++                                  "Table": "sf10.main.nation",
++                                  "Type": "Sequential Scan"
++                                },
++                                "name": "SEQ_SCAN"
++                              }
++                            ],
++                            "extra_info": {
++                              "Estimated Cardinality": "25",
++                              "Expressions": "((n_name = 'GERMANY') OR (n_name = 'FRANCE'))"
++                            },
++                            "name": "FILTER"
++                          }
++                        ],
++                        "extra_info": {
++                          "Conditions": "(c_nationkey = n_nationkey)",
++                          "Estimated Cardinality": "288461",
++                          "Join Type": "INNER"
++                        },
++                        "name": "COMPARISON_JOIN"
+                       }
+                     ],
+                     "extra_info": {
+-                      "Estimated Cardinality": "61156",
+-                      "Expressions": [
+-                        "__internal_decompress_string(#0)",
+-                        "__internal_decompress_string(#1)",
+-                        "__internal_decompress_integral_bigint(#2, 1992)",
+-                        "#3"
+-                      ]
++                      "Conditions": [
++                        "(o_custkey = c_custkey)",
++                        "(((n_name = 'FRANCE') AND (n_name = 'GERMANY')) OR ((n_name = 'GERMANY') AND (n_name = 'FRANCE')))"
++                      ],
++                      "Estimated Cardinality": "62519",
++                      "Join Type": "INNER"
+                     },
+-                    "name": "PROJECTION"
++                    "name": "COMPARISON_JOIN"
+                   }
+                 ],
+                 "extra_info": {
+-                  "Estimated Cardinality": "61156",
++                  "Estimated Cardinality": "62519",
+                   "Expressions": [
+                     "supp_nation",
+                     "cust_nation",
+                     "l_year",
+-                    "revenue"
++                    "volume"
+                   ]
+                 },
+                 "name": "PROJECTION"
+@@ -238,36 +153,36 @@
+             ],
+             "extra_info": {
+               "Estimated Cardinality": "61156",
+-              "Expressions": [
+-                "__internal_compress_string_uhugeint(#0)",
+-                "__internal_compress_string_uhugeint(#1)",
+-                "__internal_compress_integral_utinyint(#2, 1992)",
+-                "#3"
++              "Expressions": "sum(volume)",
++              "Groups": [
++                "supp_nation",
++                "cust_nation",
++                "l_year"
+               ]
+             },
+-            "name": "PROJECTION"
++            "name": "AGGREGATE"
+           }
+         ],
+         "extra_info": {
+           "Estimated Cardinality": "61156",
+-          "Order By": [
++          "Expressions": [
+             "supp_nation",
+             "cust_nation",
+-            "l_year"
++            "l_year",
++            "revenue"
+           ]
+         },
+-        "name": "ORDER_BY"
++        "name": "PROJECTION"
+       }
+     ],
+     "extra_info": {
+       "Estimated Cardinality": "61156",
+-      "Expressions": [
+-        "__internal_decompress_string(#0)",
+-        "__internal_decompress_string(#1)",
+-        "__internal_decompress_integral_bigint(#2, 1992)",
+-        "#3"
++      "Order By": [
++        "supp_nation",
++        "cust_nation",
++        "l_year"
+       ]
+     },
+-    "name": "PROJECTION"
++    "name": "ORDER_BY"
+   }
+ ]

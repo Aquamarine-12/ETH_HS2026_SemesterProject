@@ -1,0 +1,101 @@
+[
+  {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "extra_info": {
+                          "Estimated Cardinality": "11997210",
+                          "Filters": "(l_shipdate <= '1998-09-02'::DATE)",
+                          "Table": "sf10.main.lineitem",
+                          "Type": "Sequential Scan"
+                        },
+                        "name": "SEQ_SCAN"
+                      }
+                    ],
+                    "extra_info": {
+                      "Estimated Cardinality": "11997210",
+                      "Expressions": [
+                        "l_returnflag",
+                        "l_linestatus",
+                        "l_quantity",
+                        "l_extendedprice",
+                        "(l_extendedprice * (1.00 - l_discount))",
+                        "l_tax",
+                        "l_discount"
+                      ]
+                    },
+                    "name": "PROJECTION"
+                  }
+                ],
+                "extra_info": {
+                  "Estimated Cardinality": "5",
+                  "Expressions": [
+                    "sum_no_overflow(l_quantity)",
+                    "sum_no_overflow(l_extendedprice)",
+                    "sum_no_overflow(#4)",
+                    "sum_no_overflow((#4 * (1.00 + l_tax)))",
+                    "sum_no_overflow(l_discount)",
+                    "count_star()"
+                  ],
+                  "Groups": [
+                    "l_returnflag",
+                    "l_linestatus"
+                  ]
+                },
+                "name": "AGGREGATE"
+              }
+            ],
+            "extra_info": {
+              "Estimated Cardinality": "5",
+              "Expressions": [
+                "#0",
+                "#1",
+                "#2",
+                "#3",
+                "#4",
+                "#5",
+                "\"/\"(CAST(#2 AS DOUBLE), CAST(#7 AS DOUBLE))",
+                "\"/\"(CAST(#3 AS DOUBLE), CAST(#7 AS DOUBLE))",
+                "\"/\"(CAST(#6 AS DOUBLE), CAST(#7 AS DOUBLE))",
+                "#7"
+              ]
+            },
+            "name": "PROJECTION"
+          }
+        ],
+        "extra_info": {
+          "Estimated Cardinality": "5",
+          "Expressions": [
+            "l_returnflag",
+            "l_linestatus",
+            "sum_qty",
+            "sum_base_price",
+            "sum_disc_price",
+            "sum_charge",
+            "avg_qty",
+            "avg_price",
+            "avg_disc",
+            "count_order"
+          ]
+        },
+        "name": "PROJECTION"
+      }
+    ],
+    "extra_info": {
+      "Estimated Cardinality": "5",
+      "Order By": [
+        "l_returnflag",
+        "l_linestatus"
+      ]
+    },
+    "name": "ORDER_BY"
+  }
+]
