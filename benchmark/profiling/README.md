@@ -36,6 +36,10 @@ Overhead measurement is a separate, explicitly invoked
 [paired experiment](../experiments/profiling_overhead/README.md), with text-only
 summaries and profiled/ordinary time ratios (1 means unchanged).
 
+The [query comparison report](compare_queries/README.md) ranks ordinary
+CPU and GPU latency gaps and links the operator summaries to the saved
+profiles for manual review.
+
 ## Standalone visibility check
 
 `capture_profile.py` captures one TPC-H query's native DuckDB 2.0 JSON and HTML

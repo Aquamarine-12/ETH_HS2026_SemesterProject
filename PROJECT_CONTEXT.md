@@ -830,3 +830,23 @@ summarizer. Original raw JSON remains on the cluster; the repeated run's
 directory suffix was not supplied. Profiles and warm/concurrent comparisons
 were proposed but have not been supplied for this experiment. The archived
 runner uses the active benchmark rather than a frozen source copy.
+
+## Update: 2026-12-08 offline CPU and GPU query comparison
+
+[The query comparison report](benchmark/profiling/compare_queries/README.md)
+compares ordinary N=1 baselines for one explicitly selected scenario.
+`--seed` selects the query order and `--warmup-streams` selects the exact
+warmup count. The report ranks queries by the signed GPU-minus-CPU mean
+latency. Selected result files and any supplied profiles must match those
+settings and the measured query sequence.
+
+Supplied profiled runs contribute nine operator-family summaries and CPU
+HTML and Quent links for manual review. CPU family time is cumulative worker
+time. GPU family time is the union of observed Computing intervals.
+The report retains original operator names and records timing coverage and
+source files. Review notes can live beside the generated report.
+
+Verified all eight order and warmup selections in the sweep at
+`selected_results/sweep-20261122-205726-372682`. Profile checks used three
+cold CPU captures, one cold Sirius `io_uring` capture, and a warm CPU-only
+capture.
