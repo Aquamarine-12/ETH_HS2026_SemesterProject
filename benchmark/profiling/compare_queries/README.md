@@ -9,7 +9,7 @@ python3 benchmark/profiling/compare_queries/compare.py \
   --profiles \
     benchmark/results/profiling-overhead-20261206-195412-782050/cpu/warmup-0/seed-ASC/sample-*/on/baseline.json \
     benchmark/results/io-profiles-l6JWi6/io_uring.json \
-  > benchmark/results/query-comparison-sf10-asc-n1-cold.md
+  > benchmark/results/query-comparison-sf10-asc-n1-cold-gpu-sum.md
 ```
 
 Each report requires one `--seed` and one exact `--warmup-streams` count.
@@ -56,15 +56,15 @@ native names, including unfamiliar names under **Unclassified**.
   physical operators in a family. This is cumulative worker time.
 - **Sirius GPU.** Use the saved per-entity Quent NDJSON. An operator interval
   starts at its task's `Computing` event and ends at that task's next event
-  by sequence number. Merge overlapping intervals across all tasks and
-  operators in the family. The result is elapsed time with the family
-  active in Sirius's instrumentation. Different families can overlap.
+  by sequence number. Add the durations across all tasks and operators in
+  the family. Overlapping tasks each contribute their full duration.
 
 Average each engine's family totals over the captures with a recorded
 value. The report shows timed captures over supplied captures. A family
-with operator names and no usable timing has a dash for its mean. Treat
-CPU and GPU timing columns as separate diagnostic measures. The ordinary
-ranking and the operator summaries use different source runs.
+with operator names and no usable timing has a dash for its mean. These
+cumulative totals can exceed query wall-clock latency. DuckDB and Sirius
+time their own execution steps. The ordinary ranking and the operator
+summaries use different source runs.
 
 ## Manual review
 
@@ -87,5 +87,5 @@ from the raw artifacts while the review stays intact.
 - `compare.py` handles command-line arguments and loads report inputs.
 - `latencies.py` selects archived runs and calculates the latency ranking.
 - `profiles.py` loads captures and aggregates timings into operator families.
-- `quent_trace.py` reads Sirius events and merges overlapping intervals.
+- `quent_trace.py` reads Sirius events and orders them within each task.
 - `report.py` renders the Markdown tables and manual review links.

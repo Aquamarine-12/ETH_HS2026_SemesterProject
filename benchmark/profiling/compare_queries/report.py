@@ -80,10 +80,9 @@ def print_review(ranked: list[QueryLatency], captures: list[Capture]) -> None:
 def print_operators(ranked: list[QueryLatency], captures: list[Capture]) -> None:
     """Prints within-engine averages for each query and supplied device."""
     print("## Operator family summaries\n")
-    print("CPU times are cumulative worker milliseconds. GPU times are elapsed "
-          "milliseconds with an operator in that family active. Overlaps count "
-          "once within a GPU family. Use these two metrics for diagnosis within "
-          "each engine.\n")
+    print("CPU times are cumulative worker milliseconds. GPU times sum recorded "
+          "task Computing durations in milliseconds. Overlaps count for each "
+          "worker or task, so totals can exceed query wall-clock latency.\n")
     print("Each timed capture contributes one value per family. The coverage "
           "column gives timed captures over supplied captures for the device.\n")
     by_device: dict[Device, list[Capture]] = defaultdict(list)
@@ -95,7 +94,7 @@ def print_operators(ranked: list[QueryLatency], captures: list[Capture]) -> None
             print(f"**{device.name}**\n")
             rows = list(family_rows(row.query, samples))
             if rows:
-                print("| Family | Native operators | Mean (ms) | Captures |")
+                print("| Family | Native operators | Mean cumulative time (ms) | Captures |")
                 print("| --- | --- | ---: | ---: |")
                 print(*rows, sep="\n")
             else:

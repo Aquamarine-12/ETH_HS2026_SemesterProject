@@ -13,9 +13,7 @@ from json_io import JsonObject, read_json
 from .latencies import (
     CONTEXT_KEYS, GPU_KEYS, QUERIES, Run, check_consistency, read_run,
 )
-from .quent_trace import (
-    Interval, quent_pipelines, quent_queries, quent_tasks, union_ms,
-)
+from .quent_trace import quent_pipelines, quent_queries, quent_tasks
 
 
 FAMILIES = {
@@ -95,13 +93,13 @@ def cpu_families(path: Path) -> dict[str, FamilyTime]:
 def gpu_families(
     root: Path, labels: dict[int, str],
 ) -> dict[int, dict[str, FamilyTime]]:
-    """Measures elapsed time covered by Sirius Computing intervals per family."""
+    """Adds recorded Sirius task Computing durations within each family."""
     queries = quent_queries(root, labels)
     pipelines = quent_pipelines(root, queries)
     grouped: dict[int, dict[str, FamilyTime]] = defaultdict(
         lambda: defaultdict(FamilyTime)
     )
-    spans: dict[tuple[int, str], list[Interval]] = defaultdict(list)
+    totals_ns: dict[tuple[int, str], int] = defaultdict(int)
     untimed = set()
     for uid, names in pipelines.values():
         query, _, _ = queries[uid]
@@ -129,10 +127,10 @@ def gpu_families(
             stop = next_event[1]
             if not executing <= start <= stop <= finished:
                 raise ValueError(f"Operator interval outside Q{query} in {root}")
-            spans[key].append((start, stop))
-    for (query, family), intervals in spans.items():
+            totals_ns[key] += stop - start
+    for (query, family), nanoseconds in totals_ns.items():
         if (query, family) not in untimed:
-            grouped[query][family].milliseconds = union_ms(intervals)
+            grouped[query][family].milliseconds = nanoseconds / 1e6
     return grouped
 
 

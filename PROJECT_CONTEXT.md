@@ -842,7 +842,8 @@ settings and the measured query sequence.
 
 Supplied profiled runs contribute nine operator-family summaries and CPU
 HTML and Quent links for manual review. CPU family time is cumulative worker
-time. GPU family time is the union of observed Computing intervals.
+time. GPU family time is the sum of observed task Computing durations, with
+overlapping tasks contributing their full durations.
 The report retains original operator names and records timing coverage and
 source files. Review notes can live beside the generated report.
 

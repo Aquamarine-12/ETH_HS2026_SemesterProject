@@ -1,4 +1,4 @@
-"""Reads Sirius Quent events and measures the union of task intervals."""
+"""Reads Sirius Quent query, pipeline, and task events."""
 
 from __future__ import annotations
 
@@ -13,7 +13,6 @@ from json_io import JsonObject
 
 
 PIPELINE_OPERATOR = re.compile(r"([A-Z][A-Z_0-9]*)\((\d+)\)")
-Interval: TypeAlias = tuple[int, int]
 TaskEvent: TypeAlias = tuple[int, int, str, JsonObject]
 
 
@@ -82,12 +81,3 @@ def quent_tasks(
             created[uid] = data["pipeline_uuid"]["target"]
     for uid, pipeline in created.items():
         yield pipeline, sorted(tasks[uid], key=lambda event: event[0])
-
-
-def union_ms(intervals: list[Interval]) -> float:
-    """Counts elapsed time covered by any interval, including overlaps once."""
-    elapsed = end = 0
-    for start, stop in sorted(intervals):
-        elapsed += max(0, stop - max(start, end))
-        end = max(end, stop)
-    return elapsed / 1e6
