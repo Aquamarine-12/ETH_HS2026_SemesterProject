@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000110943,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 1804,
+                    "intermediate_size_bytes": 180608,
+                    "timing": 0.41268242699999996,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000006259,
+        "build_side_probe_side": 0.00002139,
+        "column_lifetime": 0.000016162,
+        "common_aggregate": 0.000002813,
+        "common_subexpressions": 0.000006469,
+        "common_subplan": 0.000061304,
+        "cte_filter_pusher": 0.000001332,
+        "cte_inlining": 9.12e-7,
+        "deliminator": 0.00000694,
+        "duplicate_groups": 0.00000676,
+        "empty_result_pullup": 8.91e-7,
+        "expression_rewriter": 0.000078818,
+        "extension": 0.000251925,
+        "filter_pullup": 0.000002564,
+        "filter_pushdown": 0.000067572,
+        "join_elimination": 0.000009313,
+        "join_filter_pushdown": 0.000046073,
+        "join_order": 0.00016041,
+        "limit_pushdown": 7.51e-7,
+        "outer_join_simplification": 0.000006449,
+        "partitioned_execution": 0.000001101,
+        "projection_placement": 0.000003084,
+        "projection_pullup": 0.000006799,
+        "redundant_order_keys": 0.000011206,
+        "regex_range": 0.000001062,
+        "reorder_filter": 0.000002313,
+        "row_group_pruner": 3.91e-7,
+        "row_number_rewriter": 7.01e-7,
+        "sampling_pushdown": 5.91e-7,
+        "statistics_propagation": 0.000060753,
+        "top_n": 4.21e-7,
+        "top_n_window_elimination": 0.000002884,
+        "total_time": 0.000929794,
+        "type_pushdown": 5.81e-7,
+        "unnest_rewriter": 0.000001272,
+        "unused_columns": 0.000033376,
+        "window_self_join": 8.71e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000037271,
+        "create_plan": 0.000221965,
+        "resolve_types": 0.000004527,
+        "total_time": 0.000070276
+    },
+    "planner": {
+        "binding_time": 0.000387531,
+        "total_time": 0.000502799
+    },
+    "query": {
+        "cpu_time": 0.41279336999999994,
+        "sql": "SELECT\n    s_name,\n    s_address\nFROM\n    supplier,\n    nation\nWHERE\n    s_suppkey IN (\n        SELECT\n            ps_suppkey\n        FROM\n            partsupp\n        WHERE\n            ps_partkey IN (\n                SELECT\n                    p_partkey\n                FROM\n                    part\n                WHERE\n                    p_name LIKE 'forest%')\n                AND ps_availqty > (\n                    SELECT\n                        0.5 * sum(l_quantity)\n                    FROM\n                        lineitem\n                    WHERE\n                        l_partkey = ps_partkey\n                        AND l_suppkey = ps_suppkey\n                        AND l_shipdate >= CAST('1994-01-01' AS date)\n                        AND l_shipdate < CAST('1995-01-01' AS date)))\n            AND s_nationkey = n_nationkey\n            AND n_name = 'CANADA'\n        ORDER BY\n            s_name;\n",
+        "total_intermediate_rows": 1804,
+        "total_intermediate_size_bytes": 180608,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.415642423
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2447360,
+        "peak_streaming_buffer_size": 180608,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

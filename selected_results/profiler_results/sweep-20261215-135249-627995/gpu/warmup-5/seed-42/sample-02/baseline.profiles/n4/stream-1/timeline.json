@@ -1,0 +1,138 @@
+{
+  "connections": 4,
+  "stream_id": 1,
+  "queries": [
+    {
+      "query_id": 21,
+      "start_s": 0.0006632279983023182,
+      "end_s": 0.6051888060028432,
+      "query_label": "n4_stream1_q21"
+    },
+    {
+      "query_id": 18,
+      "start_s": 0.6063014600076713,
+      "end_s": 0.963490513007855,
+      "query_label": "n4_stream1_q18"
+    },
+    {
+      "query_id": 14,
+      "start_s": 0.9646426310064271,
+      "end_s": 1.3087230310047744,
+      "query_label": "n4_stream1_q14"
+    },
+    {
+      "query_id": 8,
+      "start_s": 1.3096908559964504,
+      "end_s": 1.6336580979987048,
+      "query_label": "n4_stream1_q8"
+    },
+    {
+      "query_id": 15,
+      "start_s": 1.6346210869960487,
+      "end_s": 1.9495079009939218,
+      "query_label": "n4_stream1_q15"
+    },
+    {
+      "query_id": 9,
+      "start_s": 1.9502066879940685,
+      "end_s": 2.4307125530031044,
+      "query_label": "n4_stream1_q9"
+    },
+    {
+      "query_id": 1,
+      "start_s": 2.4316910630004713,
+      "end_s": 2.731541022003512,
+      "query_label": "n4_stream1_q1"
+    },
+    {
+      "query_id": 13,
+      "start_s": 2.7324285079957917,
+      "end_s": 2.960156695000478,
+      "query_label": "n4_stream1_q13"
+    },
+    {
+      "query_id": 22,
+      "start_s": 2.9614248120051343,
+      "end_s": 3.2144027129979804,
+      "query_label": "n4_stream1_q22"
+    },
+    {
+      "query_id": 3,
+      "start_s": 3.215180308005074,
+      "end_s": 3.438763468002435,
+      "query_label": "n4_stream1_q3"
+    },
+    {
+      "query_id": 12,
+      "start_s": 3.439389595994726,
+      "end_s": 3.7328513149986975,
+      "query_label": "n4_stream1_q12"
+    },
+    {
+      "query_id": 7,
+      "start_s": 3.733997375005856,
+      "end_s": 4.057360189006431,
+      "query_label": "n4_stream1_q7"
+    },
+    {
+      "query_id": 6,
+      "start_s": 4.058628746002796,
+      "end_s": 4.350517461003619,
+      "query_label": "n4_stream1_q6"
+    },
+    {
+      "query_id": 5,
+      "start_s": 4.351692501004436,
+      "end_s": 4.8486805699940305,
+      "query_label": "n4_stream1_q5"
+    },
+    {
+      "query_id": 20,
+      "start_s": 4.849868286997662,
+      "end_s": 5.340897144007613,
+      "query_label": "n4_stream1_q20"
+    },
+    {
+      "query_id": 2,
+      "start_s": 5.342081695998786,
+      "end_s": 5.558739631000208,
+      "query_label": "n4_stream1_q2"
+    },
+    {
+      "query_id": 19,
+      "start_s": 5.559895013997448,
+      "end_s": 5.8645342030067695,
+      "query_label": "n4_stream1_q19"
+    },
+    {
+      "query_id": 16,
+      "start_s": 5.865843506006058,
+      "end_s": 6.111247734006611,
+      "query_label": "n4_stream1_q16"
+    },
+    {
+      "query_id": 17,
+      "start_s": 6.1127098459983245,
+      "end_s": 6.458322805003263,
+      "query_label": "n4_stream1_q17"
+    },
+    {
+      "query_id": 11,
+      "start_s": 6.45940114199766,
+      "end_s": 6.593399792996934,
+      "query_label": "n4_stream1_q11"
+    },
+    {
+      "query_id": 4,
+      "start_s": 6.594650636005099,
+      "end_s": 6.775322863002657,
+      "query_label": "n4_stream1_q4"
+    },
+    {
+      "query_id": 10,
+      "start_s": 6.776544387001195,
+      "end_s": 7.294055885999114,
+      "query_label": "n4_stream1_q10"
+    }
+  ]
+}

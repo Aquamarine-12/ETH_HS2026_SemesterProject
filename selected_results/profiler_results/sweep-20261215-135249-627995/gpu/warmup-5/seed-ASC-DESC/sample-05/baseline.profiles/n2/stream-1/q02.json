@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000256191,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 100,
+                    "intermediate_size_bytes": 43968,
+                    "timing": 0.072432315,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003755,
+        "build_side_probe_side": 0.000022631,
+        "column_lifetime": 0.000018456,
+        "common_aggregate": 0.000002103,
+        "common_subexpressions": 0.000002574,
+        "common_subplan": 0.000093889,
+        "cte_filter_pusher": 4.71e-7,
+        "cte_inlining": 6.1e-7,
+        "deliminator": 0.000005237,
+        "duplicate_groups": 0.00000711,
+        "empty_result_pullup": 0.000001222,
+        "expression_rewriter": 0.000100388,
+        "extension": 0.000185013,
+        "filter_pullup": 0.000001613,
+        "filter_pushdown": 0.000070136,
+        "join_elimination": 0.000006559,
+        "join_filter_pushdown": 0.000042118,
+        "join_order": 0.000238516,
+        "limit_pushdown": 5.01e-7,
+        "outer_join_simplification": 0.00000746,
+        "partitioned_execution": 0.000001021,
+        "projection_placement": 0.000003235,
+        "projection_pullup": 0.000006439,
+        "redundant_order_keys": 0.000019076,
+        "regex_range": 6.1e-7,
+        "reorder_filter": 0.000002734,
+        "row_group_pruner": 7.91e-7,
+        "row_number_rewriter": 5.21e-7,
+        "sampling_pushdown": 4.3e-7,
+        "statistics_propagation": 0.000047985,
+        "top_n": 0.000002073,
+        "top_n_window_elimination": 0.000001542,
+        "total_time": 0.00097747,
+        "type_pushdown": 5.71e-7,
+        "unnest_rewriter": 0.000001051,
+        "unused_columns": 0.000034468,
+        "window_self_join": 4.91e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000034737,
+        "create_plan": 0.000164766,
+        "resolve_types": 0.000005457,
+        "total_time": 0.000074623
+    },
+    "planner": {
+        "binding_time": 0.000283078,
+        "total_time": 0.000397004
+    },
+    "query": {
+        "cpu_time": 0.072688506,
+        "sql": "SELECT\n    s_acctbal,\n    s_name,\n    n_name,\n    p_partkey,\n    p_mfgr,\n    s_address,\n    s_phone,\n    s_comment\nFROM\n    part,\n    supplier,\n    partsupp,\n    nation,\n    region\nWHERE\n    p_partkey = ps_partkey\n    AND s_suppkey = ps_suppkey\n    AND p_size = 15\n    AND p_type LIKE '%BRASS'\n    AND s_nationkey = n_nationkey\n    AND n_regionkey = r_regionkey\n    AND r_name = 'EUROPE'\n    AND ps_supplycost = (\n        SELECT\n            min(ps_supplycost)\n        FROM\n            partsupp,\n            supplier,\n            nation,\n            region\n        WHERE\n            p_partkey = ps_partkey\n            AND s_suppkey = ps_suppkey\n            AND s_nationkey = n_nationkey\n            AND n_regionkey = r_regionkey\n            AND r_name = 'EUROPE')\nORDER BY\n    s_acctbal DESC,\n    n_name,\n    s_name,\n    p_partkey\nLIMIT 100;\n",
+        "total_intermediate_rows": 100,
+        "total_intermediate_size_bytes": 43968,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.074959988
+    },
+    "system": {
+        "blocked_thread_time": 0.072479,
+        "peak_buffer_memory": 2566144,
+        "peak_streaming_buffer_size": 43968,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

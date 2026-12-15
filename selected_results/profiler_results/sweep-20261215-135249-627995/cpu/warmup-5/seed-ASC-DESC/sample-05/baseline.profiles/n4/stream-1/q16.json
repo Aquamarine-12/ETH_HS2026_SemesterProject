@@ -1,0 +1,439 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.0005973479999999999,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Projections": [
+                            "__internal_decompress_string(#0)",
+                            "#1",
+                            "CAST(#2 AS INTEGER)",
+                            "#3"
+                        ],
+                        "Estimated Cardinality": "9267"
+                    },
+                    "intermediate_rows": 27840,
+                    "intermediate_size_bytes": 2052352,
+                    "timing": 0.00008912100000000002,
+                    "type": "PROJECTION",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Order By": [
+                                    "supplier_cnt DESC",
+                                    "p_brand ASC",
+                                    "p_type ASC",
+                                    "p_size ASC"
+                                ],
+                                "Estimated Cardinality": "9267"
+                            },
+                            "intermediate_rows": 27840,
+                            "intermediate_size_bytes": 1968832,
+                            "timing": 0.010559203,
+                            "type": "ORDER_BY",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Projections": [
+                                            "__internal_compress_string_uhugeint(#0)",
+                                            "#1",
+                                            "CAST(#2 AS TINYINT)",
+                                            "#3"
+                                        ],
+                                        "Estimated Cardinality": "9267"
+                                    },
+                                    "intermediate_rows": 27840,
+                                    "intermediate_size_bytes": 1141440,
+                                    "timing": 0.00020004499999999999,
+                                    "type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "__internal_decompress_string(#0)",
+                                                    "#1",
+                                                    "CAST(#2 AS INTEGER)",
+                                                    "#3"
+                                                ],
+                                                "Estimated Cardinality": "9267"
+                                            },
+                                            "intermediate_rows": 27840,
+                                            "intermediate_size_bytes": 1224960,
+                                            "timing": 0.000186125,
+                                            "type": "PROJECTION",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Groups": [
+                                                            "#0",
+                                                            "#1",
+                                                            "#2"
+                                                        ],
+                                                        "Aggregates": "count_star()",
+                                                        "Estimated Cardinality": "9267"
+                                                    },
+                                                    "intermediate_rows": 27840,
+                                                    "intermediate_size_bytes": 1141440,
+                                                    "timing": 0.07638575699999998,
+                                                    "type": "HASH_GROUP_BY",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Projections": [
+                                                                    "#0",
+                                                                    "#1",
+                                                                    "#2"
+                                                                ],
+                                                                "Estimated Cardinality": "18535"
+                                                            },
+                                                            "intermediate_rows": 1186339,
+                                                            "intermediate_size_bytes": 39149187,
+                                                            "timing": 0.00010478799999999999,
+                                                            "type": "PROJECTION",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "__internal_compress_string_uhugeint(#0)",
+                                                                            "#1",
+                                                                            "CAST(#2 AS TINYINT)"
+                                                                        ],
+                                                                        "Estimated Cardinality": "18535"
+                                                                    },
+                                                                    "intermediate_rows": 1186339,
+                                                                    "intermediate_size_bytes": 39149187,
+                                                                    "timing": 0.006311149,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Projections": [
+                                                                                    "__internal_decompress_string(#0)",
+                                                                                    "#1",
+                                                                                    "CAST(#2 AS INTEGER)"
+                                                                                ],
+                                                                                "Estimated Cardinality": "18535"
+                                                                            },
+                                                                            "intermediate_rows": 1186339,
+                                                                            "intermediate_size_bytes": 42708204,
+                                                                            "timing": 0.004623461,
+                                                                            "type": "PROJECTION",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Groups": [
+                                                                                            "#0",
+                                                                                            "#1",
+                                                                                            "#2",
+                                                                                            "#3"
+                                                                                        ],
+                                                                                        "Aggregates": "",
+                                                                                        "Estimated Cardinality": "18535"
+                                                                                    },
+                                                                                    "intermediate_rows": 1186339,
+                                                                                    "intermediate_size_bytes": 43894543,
+                                                                                    "timing": 0.15124910500000005,
+                                                                                    "type": "HASH_GROUP_BY",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Projections": [
+                                                                                                    "p_brand",
+                                                                                                    "p_type",
+                                                                                                    "p_size",
+                                                                                                    "ps_suppkey"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "37071"
+                                                                                            },
+                                                                                            "intermediate_rows": 1186602,
+                                                                                            "intermediate_size_bytes": 43937042,
+                                                                                            "timing": 0.0006244410000000001,
+                                                                                            "type": "PROJECTION",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Projections": [
+                                                                                                            "CAST(#0 AS INTEGER)",
+                                                                                                            "__internal_compress_string_uhugeint(#1)",
+                                                                                                            "#2",
+                                                                                                            "CAST(#3 AS TINYINT)"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "37071"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 1186602,
+                                                                                                    "intermediate_size_bytes": 43937042,
+                                                                                                    "timing": 0.009887113000000001,
+                                                                                                    "type": "PROJECTION",
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "Projections": [
+                                                                                                                    "#0",
+                                                                                                                    "#1",
+                                                                                                                    "#2",
+                                                                                                                    "#3"
+                                                                                                                ],
+                                                                                                                "Estimated Cardinality": "37071"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 1186602,
+                                                                                                            "intermediate_size_bytes": 52243256,
+                                                                                                            "timing": 0.000749013,
+                                                                                                            "type": "PROJECTION",
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "extra_info": {
+                                                                                                                        "Expression": "(NOT SUBQUERY)",
+                                                                                                                        "Estimated Cardinality": "37071"
+                                                                                                                    },
+                                                                                                                    "intermediate_rows": 1186602,
+                                                                                                                    "intermediate_size_bytes": 54431842,
+                                                                                                                    "timing": 0.004305768,
+                                                                                                                    "type": "FILTER",
+                                                                                                                    "children": [
+                                                                                                                        {
+                                                                                                                            "extra_info": {
+                                                                                                                                "Join Type": "MARK",
+                                                                                                                                "Conditions": "ps_suppkey = #0",
+                                                                                                                                "Estimated Cardinality": "185358"
+                                                                                                                            },
+                                                                                                                            "intermediate_rows": 1187296,
+                                                                                                                            "intermediate_size_bytes": 54463072,
+                                                                                                                            "timing": 0.012258176999999999,
+                                                                                                                            "type": "HASH_JOIN",
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Join Type": "INNER",
+                                                                                                                                        "Conditions": "ps_partkey = p_partkey",
+                                                                                                                                        "Estimated Cardinality": "185358"
+                                                                                                                                    },
+                                                                                                                                    "intermediate_rows": 1187296,
+                                                                                                                                    "intermediate_size_bytes": 52273792,
+                                                                                                                                    "timing": 0.08553740200000001,
+                                                                                                                                    "type": "HASH_JOIN",
+                                                                                                                                    "children": [
+                                                                                                                                        {
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Table": "sf10.main.partsupp",
+                                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                                "Projections": [
+                                                                                                                                                    "ps_partkey",
+                                                                                                                                                    "ps_suppkey"
+                                                                                                                                                ],
+                                                                                                                                                "Dynamic Filters": "optional: ps_partkey IN PRF(p_partkey)",
+                                                                                                                                                "Estimated Cardinality": "8000000"
+                                                                                                                                            },
+                                                                                                                                            "intermediate_rows": 1187296,
+                                                                                                                                            "intermediate_size_bytes": 18996736,
+                                                                                                                                            "row_groups_scanned": 72,
+                                                                                                                                            "rows_scanned": 8000000,
+                                                                                                                                            "timing": 0.03211970699999999,
+                                                                                                                                            "total_row_groups_to_scan": 72,
+                                                                                                                                            "type": "TABLE_SCAN"
+                                                                                                                                        },
+                                                                                                                                        {
+                                                                                                                                            "extra_info": {
+                                                                                                                                                "Projections": [
+                                                                                                                                                    "#0",
+                                                                                                                                                    "#1",
+                                                                                                                                                    "#2",
+                                                                                                                                                    "#3"
+                                                                                                                                                ],
+                                                                                                                                                "Estimated Cardinality": "80000"
+                                                                                                                                            },
+                                                                                                                                            "intermediate_rows": 296824,
+                                                                                                                                            "intermediate_size_bytes": 13557920,
+                                                                                                                                            "timing": 0.000125177,
+                                                                                                                                            "type": "PROJECTION",
+                                                                                                                                            "children": [
+                                                                                                                                                {
+                                                                                                                                                    "extra_info": {
+                                                                                                                                                        "Expression": "IN (...)",
+                                                                                                                                                        "Estimated Cardinality": "80000"
+                                                                                                                                                    },
+                                                                                                                                                    "intermediate_rows": 296824,
+                                                                                                                                                    "intermediate_size_bytes": 14105880,
+                                                                                                                                                    "timing": 0.004629454999999999,
+                                                                                                                                                    "type": "FILTER",
+                                                                                                                                                    "children": [
+                                                                                                                                                        {
+                                                                                                                                                            "extra_info": {
+                                                                                                                                                                "Join Type": "MARK",
+                                                                                                                                                                "Conditions": "p_size = #0",
+                                                                                                                                                                "Estimated Cardinality": "400000"
+                                                                                                                                                            },
+                                                                                                                                                            "intermediate_rows": 1855696,
+                                                                                                                                                            "intermediate_size_bytes": 84255120,
+                                                                                                                                                            "timing": 0.008874790000000004,
+                                                                                                                                                            "type": "HASH_JOIN",
+                                                                                                                                                            "children": [
+                                                                                                                                                                {
+                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                        "Table": "sf10.main.part",
+                                                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                                                        "Projections": [
+                                                                                                                                                                            "p_partkey",
+                                                                                                                                                                            "p_brand",
+                                                                                                                                                                            "p_type",
+                                                                                                                                                                            "p_size"
+                                                                                                                                                                        ],
+                                                                                                                                                                        "Filters": [
+                                                                                                                                                                            "(p_brand != 'Brand#45')",
+                                                                                                                                                                            "(NOT prefix(p_type, 'MEDIUM POLISHED'))",
+                                                                                                                                                                            "optional: (p_size IN (3, 9, 14, 19, 23, 36, 45, 49))"
+                                                                                                                                                                        ],
+                                                                                                                                                                        "Estimated Cardinality": "400000"
+                                                                                                                                                                    },
+                                                                                                                                                                    "intermediate_rows": 1855696,
+                                                                                                                                                                    "intermediate_size_bytes": 82148288,
+                                                                                                                                                                    "row_groups_scanned": 18,
+                                                                                                                                                                    "rows_scanned": 2000000,
+                                                                                                                                                                    "timing": 0.010829004,
+                                                                                                                                                                    "total_row_groups_to_scan": 18,
+                                                                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                                                                },
+                                                                                                                                                                {
+                                                                                                                                                                    "extra_info": {
+                                                                                                                                                                        "Estimated Cardinality": "8"
+                                                                                                                                                                    },
+                                                                                                                                                                    "intermediate_rows": 8,
+                                                                                                                                                                    "intermediate_size_bytes": 32,
+                                                                                                                                                                    "timing": 0.000004507,
+                                                                                                                                                                    "type": "COLUMN_DATA_SCAN"
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                                        }
+                                                                                                                                                    ]
+                                                                                                                                                }
+                                                                                                                                            ]
+                                                                                                                                        }
+                                                                                                                                    ]
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Table": "sf10.main.supplier",
+                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                        "Projections": "s_suppkey",
+                                                                                                                                        "Filters": "(s_comment ~~ '%Customer%Complaints%')",
+                                                                                                                                        "Estimated Cardinality": "20000"
+                                                                                                                                    },
+                                                                                                                                    "intermediate_rows": 56,
+                                                                                                                                    "intermediate_size_bytes": 448,
+                                                                                                                                    "row_groups_scanned": 1,
+                                                                                                                                    "rows_scanned": 100000,
+                                                                                                                                    "timing": 0.006815508,
+                                                                                                                                    "total_row_groups_to_scan": 1,
+                                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.00000727,
+        "aggregate_reuse": 0.000006168,
+        "build_side_probe_side": 0.000010244,
+        "column_lifetime": 0.000020397,
+        "common_aggregate": 0.000002613,
+        "common_subexpressions": 0.000003074,
+        "common_subplan": 0.000093918,
+        "cte_filter_pusher": 0.000001162,
+        "cte_inlining": 8.61e-7,
+        "deliminator": 0.000001993,
+        "duplicate_groups": 0.000010624,
+        "empty_result_pullup": 8.61e-7,
+        "expression_rewriter": 0.000070426,
+        "filter_pullup": 0.000002694,
+        "filter_pushdown": 0.000055747,
+        "grouping_sets": 0.000001512,
+        "in_clause": 0.000020058,
+        "join_elimination": 0.000011115,
+        "join_filter_pushdown": 0.000032404,
+        "join_order": 0.000139712,
+        "late_materialization": 0.000001161,
+        "limit_pushdown": 7.91e-7,
+        "outer_join_simplification": 0.00000756,
+        "partial_aggregate_pushdown": 0.000003986,
+        "partitioned_execution": 0.000001151,
+        "projection_placement": 0.00002147,
+        "projection_pullup": 0.000005698,
+        "redundant_order_keys": 0.000009003,
+        "regex_range": 9.71e-7,
+        "reorder_filter": 0.000003274,
+        "row_group_pruner": 5.21e-7,
+        "row_number_rewriter": 8.02e-7,
+        "sampling_pushdown": 6.31e-7,
+        "scalar_fn_pushdown": 4.91e-7,
+        "statistics_propagation": 0.000172536,
+        "top_n": 5.81e-7,
+        "top_n_window_elimination": 0.000004276,
+        "total_time": 0.000868721,
+        "type_pushdown": 7.81e-7,
+        "unnest_rewriter": 0.000001722,
+        "unused_columns": 0.00006637,
+        "window_self_join": 0.000001342
+    },
+    "physical_planner": {
+        "column_binding": 0.000012467,
+        "create_plan": 0.000040195,
+        "resolve_types": 0.000001202,
+        "total_time": 0.000062516
+    },
+    "planner": {
+        "binding_time": 0.00028432,
+        "total_time": 0.000382774
+    },
+    "query": {
+        "cpu_time": 0.42706616399999997,
+        "sql": "SELECT\n    p_brand,\n    p_type,\n    p_size,\n    count(DISTINCT ps_suppkey) AS supplier_cnt\nFROM\n    partsupp,\n    part\nWHERE\n    p_partkey = ps_partkey\n    AND p_brand <> 'Brand#45'\n    AND p_type NOT LIKE 'MEDIUM POLISHED%'\n    AND p_size IN (49, 14, 23, 45, 19, 3, 36, 9)\n    AND ps_suppkey NOT IN (\n        SELECT\n            s_suppkey\n        FROM\n            supplier\n        WHERE\n            s_comment LIKE '%Customer%Complaints%')\nGROUP BY\n    p_brand,\n    p_type,\n    p_size\nORDER BY\n    supplier_cnt DESC,\n    p_brand,\n    p_type,\n    p_size;\n",
+        "total_intermediate_rows": 17497956,
+        "total_intermediate_size_bytes": 686780615,
+        "total_row_groups_scanned": 91,
+        "total_row_groups_to_scan": 91,
+        "total_rows_scanned": 10100000,
+        "total_time": 0.064595739
+    },
+    "system": {
+        "blocked_thread_time": 0.02283,
+        "peak_buffer_memory": 3197180176,
+        "peak_streaming_buffer_size": 1597696,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 887095296
+    }
+}

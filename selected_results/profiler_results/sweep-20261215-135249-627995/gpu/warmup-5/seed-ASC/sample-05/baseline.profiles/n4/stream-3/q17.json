@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000005788,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 8,
+                    "timing": 0.360047537,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000021179,
+        "build_side_probe_side": 0.000013498,
+        "column_lifetime": 0.000010285,
+        "common_aggregate": 0.000001843,
+        "common_subexpressions": 0.000006038,
+        "common_subplan": 0.000046824,
+        "cte_filter_pusher": 4.21e-7,
+        "cte_inlining": 4.92e-7,
+        "deliminator": 0.000005348,
+        "duplicate_groups": 0.000005097,
+        "empty_result_pullup": 5.41e-7,
+        "expression_rewriter": 0.000061944,
+        "extension": 0.000198431,
+        "filter_pullup": 0.000001722,
+        "filter_pushdown": 0.000047385,
+        "join_elimination": 0.000006479,
+        "join_filter_pushdown": 0.000032455,
+        "join_order": 0.000107607,
+        "limit_pushdown": 5.51e-7,
+        "outer_join_simplification": 0.000003965,
+        "partitioned_execution": 0.000001612,
+        "projection_placement": 0.000001923,
+        "projection_pullup": 0.000004887,
+        "redundant_order_keys": 0.000006439,
+        "regex_range": 4.91e-7,
+        "reorder_filter": 0.000001622,
+        "row_group_pruner": 3.21e-7,
+        "row_number_rewriter": 3.71e-7,
+        "sampling_pushdown": 2.8e-7,
+        "statistics_propagation": 0.000046594,
+        "top_n": 3.6e-7,
+        "top_n_window_elimination": 0.000001813,
+        "total_time": 0.000704765,
+        "type_pushdown": 3.81e-7,
+        "unnest_rewriter": 6.71e-7,
+        "unused_columns": 0.000020899,
+        "window_self_join": 6.01e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000022471,
+        "create_plan": 0.000169092,
+        "resolve_types": 0.000003425,
+        "total_time": 0.000059521
+    },
+    "planner": {
+        "binding_time": 0.000267036,
+        "total_time": 0.000334668
+    },
+    "query": {
+        "cpu_time": 0.360053325,
+        "sql": "SELECT\n    sum(l_extendedprice) / 7.0 AS avg_yearly\nFROM\n    lineitem,\n    part\nWHERE\n    p_partkey = l_partkey\n    AND p_brand = 'Brand#23'\n    AND p_container = 'MED BOX'\n    AND l_quantity < (\n        SELECT\n            0.2 * avg(l_quantity)\n        FROM\n            lineitem\n        WHERE\n            l_partkey = p_partkey);\n",
+        "total_intermediate_rows": 1,
+        "total_intermediate_size_bytes": 8,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.361867529
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2340864,
+        "peak_streaming_buffer_size": 8,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

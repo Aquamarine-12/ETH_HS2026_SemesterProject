@@ -1,0 +1,135 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000008382,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": "sum_no_overflow(#0)",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 16,
+                    "timing": 0.004743289999999987,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": "(l_extendedprice * l_discount)",
+                                "Estimated Cardinality": "11997210"
+                            },
+                            "intermediate_rows": 1139264,
+                            "intermediate_size_bytes": 9114112,
+                            "timing": 0.013858768999999998,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Table": "sf10.main.lineitem",
+                                        "Type": "Sequential Scan",
+                                        "Projections": [
+                                            "l_discount",
+                                            "l_extendedprice"
+                                        ],
+                                        "Filters": [
+                                            "((l_shipdate >= '1994-01-01'::DATE) AND (l_shipdate < '1995-01-01'::DATE))",
+                                            "((l_discount >= 0.05) AND (l_discount <= 0.07))",
+                                            "(l_quantity < 24.00)"
+                                        ],
+                                        "Estimated Cardinality": "11997210"
+                                    },
+                                    "intermediate_rows": 1139264,
+                                    "intermediate_size_bytes": 18228224,
+                                    "row_groups_scanned": 496,
+                                    "rows_scanned": 59986052,
+                                    "timing": 0.28669750499999996,
+                                    "total_row_groups_to_scan": 496,
+                                    "type": "TABLE_SCAN"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000008102,
+        "aggregate_reuse": 0.000002774,
+        "build_side_probe_side": 0.000001882,
+        "column_lifetime": 0.000002854,
+        "common_aggregate": 0.000001983,
+        "common_subexpressions": 0.000003395,
+        "common_subplan": 0.000008842,
+        "cte_filter_pusher": 0.000001602,
+        "cte_inlining": 9.22e-7,
+        "deliminator": 0.000002332,
+        "duplicate_groups": 0.000002273,
+        "empty_result_pullup": 8.31e-7,
+        "expression_rewriter": 0.000063828,
+        "filter_pullup": 0.000001903,
+        "filter_pushdown": 0.000054344,
+        "grouping_sets": 4.41e-7,
+        "in_clause": 6.41e-7,
+        "join_elimination": 0.000002603,
+        "join_filter_pushdown": 6.5e-7,
+        "join_order": 0.00005112,
+        "late_materialization": 0.000001252,
+        "limit_pushdown": 6.91e-7,
+        "outer_join_simplification": 0.000004847,
+        "partial_aggregate_pushdown": 0.000002433,
+        "partitioned_execution": 9.01e-7,
+        "projection_placement": 0.000002113,
+        "projection_pullup": 0.000002424,
+        "redundant_order_keys": 0.000005588,
+        "regex_range": 0.000001041,
+        "reorder_filter": 6.41e-7,
+        "row_group_pruner": 3.81e-7,
+        "row_number_rewriter": 8.01e-7,
+        "sampling_pushdown": 0.000001132,
+        "scalar_fn_pushdown": 1.1e-7,
+        "statistics_propagation": 0.000042298,
+        "top_n": 8.71e-7,
+        "top_n_window_elimination": 0.000004577,
+        "total_time": 0.000355877,
+        "type_pushdown": 6.71e-7,
+        "unnest_rewriter": 0.000001922,
+        "unused_columns": 0.00002186,
+        "window_self_join": 0.000001302
+    },
+    "physical_planner": {
+        "column_binding": 0.000003715,
+        "create_plan": 0.000015992,
+        "resolve_types": 2e-7,
+        "total_time": 0.000024914
+    },
+    "planner": {
+        "binding_time": 0.000282687,
+        "total_time": 0.000379589
+    },
+    "query": {
+        "cpu_time": 0.30530794599999994,
+        "sql": "SELECT\n    sum(l_extendedprice * l_discount) AS revenue\nFROM\n    lineitem\nWHERE\n    l_shipdate >= CAST('1994-01-01' AS date)\n    AND l_shipdate < CAST('1995-01-01' AS date)\n    AND l_discount BETWEEN 0.05\n    AND 0.07\n    AND l_quantity < 24;\n",
+        "total_intermediate_rows": 2278529,
+        "total_intermediate_size_bytes": 27342352,
+        "total_row_groups_scanned": 496,
+        "total_row_groups_to_scan": 496,
+        "total_rows_scanned": 59986052,
+        "total_time": 0.007297334
+    },
+    "system": {
+        "blocked_thread_time": 0.00047999999999999996,
+        "peak_buffer_memory": 1791221760,
+        "peak_streaming_buffer_size": 16,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 0
+    }
+}

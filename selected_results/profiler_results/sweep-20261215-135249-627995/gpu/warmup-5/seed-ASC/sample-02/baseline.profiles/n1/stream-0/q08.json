@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.0000075819999999999996,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 2,
+                    "intermediate_size_bytes": 32,
+                    "timing": 0.16498712599999998,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000004146,
+        "build_side_probe_side": 0.000021289,
+        "column_lifetime": 0.000027568,
+        "common_aggregate": 0.000005678,
+        "common_subexpressions": 0.00000719,
+        "common_subplan": 0.00006642,
+        "cte_filter_pusher": 3.7e-7,
+        "cte_inlining": 4.92e-7,
+        "deliminator": 3.1e-7,
+        "duplicate_groups": 0.000004936,
+        "empty_result_pullup": 5.61e-7,
+        "expression_rewriter": 0.000076094,
+        "extension": 0.000252555,
+        "filter_pullup": 9.72e-7,
+        "filter_pushdown": 0.00005814,
+        "join_elimination": 0.000005407,
+        "join_filter_pushdown": 0.000054054,
+        "join_order": 0.000318567,
+        "limit_pushdown": 4.5e-7,
+        "outer_join_simplification": 0.000005267,
+        "partitioned_execution": 8.61e-7,
+        "projection_placement": 0.000003055,
+        "projection_pullup": 0.000008131,
+        "redundant_order_keys": 0.00000761,
+        "regex_range": 3.6e-7,
+        "reorder_filter": 0.000004356,
+        "row_group_pruner": 3.6e-7,
+        "row_number_rewriter": 4.71e-7,
+        "sampling_pushdown": 3.9e-7,
+        "statistics_propagation": 0.00006571,
+        "top_n": 3.8e-7,
+        "top_n_window_elimination": 0.000001412,
+        "total_time": 0.001074362,
+        "type_pushdown": 4.4e-7,
+        "unnest_rewriter": 6.91e-7,
+        "unused_columns": 0.000025745,
+        "window_self_join": 4.01e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000028559,
+        "create_plan": 0.000180707,
+        "resolve_types": 0.000004685,
+        "total_time": 0.000051791
+    },
+    "planner": {
+        "binding_time": 0.00032095,
+        "total_time": 0.000401479
+    },
+    "query": {
+        "cpu_time": 0.164994708,
+        "sql": "SELECT\n    o_year,\n    sum(\n        CASE WHEN nation = 'BRAZIL' THEN\n            volume\n        ELSE\n            0\n        END) / sum(volume) AS mkt_share\nFROM (\n    SELECT\n        extract(year FROM o_orderdate) AS o_year,\n        l_extendedprice * (1 - l_discount) AS volume,\n        n2.n_name AS nation\n    FROM\n        part,\n        supplier,\n        lineitem,\n        orders,\n        customer,\n        nation n1,\n        nation n2,\n        region\n    WHERE\n        p_partkey = l_partkey\n        AND s_suppkey = l_suppkey\n        AND l_orderkey = o_orderkey\n        AND o_custkey = c_custkey\n        AND c_nationkey = n1.n_nationkey\n        AND n1.n_regionkey = r_regionkey\n        AND r_name = 'AMERICA'\n        AND s_nationkey = n2.n_nationkey\n        AND o_orderdate BETWEEN CAST('1995-01-01' AS date)\n        AND CAST('1996-12-31' AS date)\n        AND p_type = 'ECONOMY ANODIZED STEEL') AS all_nations\nGROUP BY\n    o_year\nORDER BY\n    o_year;\n",
+        "total_intermediate_rows": 2,
+        "total_intermediate_size_bytes": 32,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.167273587
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2277376,
+        "peak_streaming_buffer_size": 32,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

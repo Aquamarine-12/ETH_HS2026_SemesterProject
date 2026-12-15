@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000015331999999999998,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 4,
+                    "intermediate_size_bytes": 224,
+                    "timing": 0.345629728,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003675,
+        "build_side_probe_side": 0.000017454,
+        "column_lifetime": 0.000020458,
+        "common_aggregate": 0.000002854,
+        "common_subexpressions": 0.000005067,
+        "common_subplan": 0.000067423,
+        "cte_filter_pusher": 3.8e-7,
+        "cte_inlining": 4.7e-7,
+        "deliminator": 3.11e-7,
+        "duplicate_groups": 0.000006429,
+        "empty_result_pullup": 6.5e-7,
+        "expression_rewriter": 0.000128315,
+        "extension": 0.000229104,
+        "filter_pullup": 8.31e-7,
+        "filter_pushdown": 0.000057979,
+        "join_elimination": 0.000006008,
+        "join_filter_pushdown": 0.000039344,
+        "join_order": 0.000206974,
+        "limit_pushdown": 4.31e-7,
+        "outer_join_simplification": 0.000005288,
+        "partitioned_execution": 9.52e-7,
+        "projection_placement": 0.000002293,
+        "projection_pullup": 0.000005217,
+        "redundant_order_keys": 0.000006049,
+        "regex_range": 4.81e-7,
+        "reorder_filter": 0.0000068,
+        "row_group_pruner": 3.3e-7,
+        "row_number_rewriter": 4.41e-7,
+        "sampling_pushdown": 3.5e-7,
+        "statistics_propagation": 0.000076034,
+        "top_n": 3.8e-7,
+        "top_n_window_elimination": 0.000001402,
+        "total_time": 0.000967956,
+        "type_pushdown": 3.81e-7,
+        "unnest_rewriter": 7.11e-7,
+        "unused_columns": 0.000024744,
+        "window_self_join": 4.1e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000022981,
+        "create_plan": 0.000156254,
+        "resolve_types": 0.000003806,
+        "total_time": 0.00005087
+    },
+    "planner": {
+        "binding_time": 0.000275167,
+        "total_time": 0.000341327
+    },
+    "query": {
+        "cpu_time": 0.34564506,
+        "sql": "SELECT\n    supp_nation,\n    cust_nation,\n    l_year,\n    sum(volume) AS revenue\nFROM (\n    SELECT\n        n1.n_name AS supp_nation,\n        n2.n_name AS cust_nation,\n        extract(year FROM l_shipdate) AS l_year,\n        l_extendedprice * (1 - l_discount) AS volume\n    FROM\n        supplier,\n        lineitem,\n        orders,\n        customer,\n        nation n1,\n        nation n2\n    WHERE\n        s_suppkey = l_suppkey\n        AND o_orderkey = l_orderkey\n        AND c_custkey = o_custkey\n        AND s_nationkey = n1.n_nationkey\n        AND c_nationkey = n2.n_nationkey\n        AND ((n1.n_name = 'FRANCE'\n                AND n2.n_name = 'GERMANY')\n            OR (n1.n_name = 'GERMANY'\n                AND n2.n_name = 'FRANCE'))\n        AND l_shipdate BETWEEN CAST('1995-01-01' AS date)\n        AND CAST('1996-12-31' AS date)) AS shipping\nGROUP BY\n    supp_nation,\n    cust_nation,\n    l_year\nORDER BY\n    supp_nation,\n    cust_nation,\n    l_year;\n",
+        "total_intermediate_rows": 4,
+        "total_intermediate_size_bytes": 224,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.347830221
+    },
+    "system": {
+        "blocked_thread_time": 0.34562,
+        "peak_buffer_memory": 2560000,
+        "peak_streaming_buffer_size": 224,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

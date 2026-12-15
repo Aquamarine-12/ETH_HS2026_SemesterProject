@@ -1,0 +1,458 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000014429,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Projections": [
+                            "__internal_decompress_integral_bigint(#0, 1992)",
+                            "#1"
+                        ],
+                        "Estimated Cardinality": "2301"
+                    },
+                    "intermediate_rows": 2,
+                    "intermediate_size_bytes": 32,
+                    "timing": 0.000002584,
+                    "type": "PROJECTION",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Order By": "o_year ASC",
+                                "Estimated Cardinality": "2301"
+                            },
+                            "intermediate_rows": 2,
+                            "intermediate_size_bytes": 18,
+                            "timing": 0.000098036,
+                            "type": "ORDER_BY",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Projections": [
+                                            "__internal_compress_integral_utinyint(#0, 1992)",
+                                            "#1"
+                                        ],
+                                        "Estimated Cardinality": "2301"
+                                    },
+                                    "intermediate_rows": 2,
+                                    "intermediate_size_bytes": 18,
+                                    "timing": 0.000001733,
+                                    "type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "o_year",
+                                                    "mkt_share"
+                                                ],
+                                                "Estimated Cardinality": "2301"
+                                            },
+                                            "intermediate_rows": 2,
+                                            "intermediate_size_bytes": 32,
+                                            "timing": 0.000005568,
+                                            "type": "PROJECTION",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "__internal_decompress_integral_bigint(#0, 1992)",
+                                                            "#1",
+                                                            "#2"
+                                                        ],
+                                                        "Estimated Cardinality": "2301"
+                                                    },
+                                                    "intermediate_rows": 2,
+                                                    "intermediate_size_bytes": 80,
+                                                    "timing": 0.000002624,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Groups": "#0",
+                                                                "Aggregates": [
+                                                                    "sum(#1)",
+                                                                    "sum(#2)"
+                                                                ],
+                                                                "Estimated Cardinality": "2301"
+                                                            },
+                                                            "intermediate_rows": 2,
+                                                            "intermediate_size_bytes": 66,
+                                                            "timing": 0.00009243,
+                                                            "type": "PERFECT_HASH_GROUP_BY",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Projections": [
+                                                                            "__internal_compress_integral_utinyint(\"year\"(o_orderdate), 1992)",
+                                                                            "CASE  WHEN ((nation = 'BRAZIL')) THEN ((l_extendedprice * (1.00 - l_discount))) ELSE 0.0000 END",
+                                                                            "volume"
+                                                                        ],
+                                                                        "Estimated Cardinality": "11085"
+                                                                    },
+                                                                    "intermediate_rows": 24254,
+                                                                    "intermediate_size_bytes": 412318,
+                                                                    "timing": 0.00018345199999999996,
+                                                                    "type": "PROJECTION",
+                                                                    "children": [
+                                                                        {
+                                                                            "extra_info": {
+                                                                                "Projections": [
+                                                                                    "#1",
+                                                                                    "#2",
+                                                                                    "#0",
+                                                                                    "#3"
+                                                                                ],
+                                                                                "Estimated Cardinality": "11085"
+                                                                            },
+                                                                            "intermediate_rows": 24254,
+                                                                            "intermediate_size_bytes": 873144,
+                                                                            "timing": 0.000004666000000000002,
+                                                                            "type": "PROJECTION",
+                                                                            "children": [
+                                                                                {
+                                                                                    "extra_info": {
+                                                                                        "Join Type": "INNER",
+                                                                                        "Conditions": "s_nationkey = n_nationkey",
+                                                                                        "Estimated Cardinality": "11085"
+                                                                                    },
+                                                                                    "intermediate_rows": 24254,
+                                                                                    "intermediate_size_bytes": 873144,
+                                                                                    "timing": 0.00014092100000000002,
+                                                                                    "type": "HASH_JOIN",
+                                                                                    "children": [
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Join Type": "INNER",
+                                                                                                "Conditions": "s_suppkey = l_suppkey",
+                                                                                                "Estimated Cardinality": "11528"
+                                                                                            },
+                                                                                            "intermediate_rows": 24254,
+                                                                                            "intermediate_size_bytes": 582096,
+                                                                                            "timing": 0.0029986789999999998,
+                                                                                            "type": "HASH_JOIN",
+                                                                                            "children": [
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Table": "sf10.main.supplier",
+                                                                                                        "Type": "Sequential Scan",
+                                                                                                        "Projections": [
+                                                                                                            "s_suppkey",
+                                                                                                            "s_nationkey"
+                                                                                                        ],
+                                                                                                        "Dynamic Filters": [
+                                                                                                            "optional: s_suppkey IN PRF(l_suppkey)",
+                                                                                                            "optional: s_nationkey IN PRF(n_nationkey)"
+                                                                                                        ],
+                                                                                                        "Estimated Cardinality": "100000"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 17745,
+                                                                                                    "intermediate_size_bytes": 212940,
+                                                                                                    "row_groups_scanned": 1,
+                                                                                                    "rows_scanned": 100000,
+                                                                                                    "timing": 0.00020984799999999997,
+                                                                                                    "total_row_groups_to_scan": 1,
+                                                                                                    "type": "TABLE_SCAN"
+                                                                                                },
+                                                                                                {
+                                                                                                    "extra_info": {
+                                                                                                        "Join Type": "INNER",
+                                                                                                        "Conditions": "c_nationkey = n_nationkey",
+                                                                                                        "Estimated Cardinality": "11071"
+                                                                                                    },
+                                                                                                    "intermediate_rows": 24254,
+                                                                                                    "intermediate_size_bytes": 873368,
+                                                                                                    "timing": 0.00017928600000000002,
+                                                                                                    "type": "HASH_JOIN",
+                                                                                                    "children": [
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "Join Type": "INNER",
+                                                                                                                "Conditions": "c_custkey = o_custkey",
+                                                                                                                "Estimated Cardinality": "57571"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 24254,
+                                                                                                            "intermediate_size_bytes": 776128,
+                                                                                                            "timing": 0.017212063,
+                                                                                                            "type": "HASH_JOIN",
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "extra_info": {
+                                                                                                                        "Table": "sf10.main.customer",
+                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                        "Projections": [
+                                                                                                                            "c_custkey",
+                                                                                                                            "c_nationkey"
+                                                                                                                        ],
+                                                                                                                        "Filters": "(c_custkey <= 1499999)",
+                                                                                                                        "Dynamic Filters": [
+                                                                                                                            "optional: c_custkey IN PRF(o_custkey)",
+                                                                                                                            "(optional: (c_nationkey IN (1, 2, 3, 17, 24)) AND optional: c_nationkey IN PRF(n_nationkey))"
+                                                                                                                        ],
+                                                                                                                        "Estimated Cardinality": "1500000"
+                                                                                                                    },
+                                                                                                                    "intermediate_rows": 22439,
+                                                                                                                    "intermediate_size_bytes": 269268,
+                                                                                                                    "row_groups_scanned": 13,
+                                                                                                                    "rows_scanned": 1500000,
+                                                                                                                    "timing": 0.004531774999999999,
+                                                                                                                    "total_row_groups_to_scan": 13,
+                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "extra_info": {
+                                                                                                                        "Join Type": "INNER",
+                                                                                                                        "Conditions": "o_orderkey = l_orderkey",
+                                                                                                                        "Estimated Cardinality": "57115"
+                                                                                                                    },
+                                                                                                                    "intermediate_rows": 122404,
+                                                                                                                    "intermediate_size_bytes": 4406544,
+                                                                                                                    "timing": 0.06042259399999998,
+                                                                                                                    "type": "HASH_JOIN",
+                                                                                                                    "children": [
+                                                                                                                        {
+                                                                                                                            "extra_info": {
+                                                                                                                                "Table": "sf10.main.orders",
+                                                                                                                                "Type": "Sequential Scan",
+                                                                                                                                "Projections": [
+                                                                                                                                    "o_orderkey",
+                                                                                                                                    "o_custkey",
+                                                                                                                                    "o_orderdate"
+                                                                                                                                ],
+                                                                                                                                "Filters": "((o_orderdate >= '1995-01-01'::DATE) AND (o_orderdate <= '1996-12-31'::DATE))",
+                                                                                                                                "Dynamic Filters": "optional: o_orderkey IN PRF(l_orderkey)",
+                                                                                                                                "Estimated Cardinality": "3000000"
+                                                                                                                            },
+                                                                                                                            "intermediate_rows": 120751,
+                                                                                                                            "intermediate_size_bytes": 2415020,
+                                                                                                                            "row_groups_scanned": 124,
+                                                                                                                            "rows_scanned": 15000000,
+                                                                                                                            "timing": 0.06737113499999998,
+                                                                                                                            "total_row_groups_to_scan": 124,
+                                                                                                                            "type": "TABLE_SCAN"
+                                                                                                                        },
+                                                                                                                        {
+                                                                                                                            "extra_info": {
+                                                                                                                                "Join Type": "INNER",
+                                                                                                                                "Conditions": "l_partkey = p_partkey",
+                                                                                                                                "Estimated Cardinality": "425451"
+                                                                                                                            },
+                                                                                                                            "intermediate_rows": 403487,
+                                                                                                                            "intermediate_size_bytes": 16139480,
+                                                                                                                            "timing": 0.1467672870000001,
+                                                                                                                            "type": "HASH_JOIN",
+                                                                                                                            "children": [
+                                                                                                                                {
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Table": "sf10.main.lineitem",
+                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                        "Projections": [
+                                                                                                                                            "l_partkey",
+                                                                                                                                            "l_suppkey",
+                                                                                                                                            "l_orderkey",
+                                                                                                                                            "l_extendedprice",
+                                                                                                                                            "l_discount"
+                                                                                                                                        ],
+                                                                                                                                        "Dynamic Filters": "optional: l_partkey IN PRF(p_partkey)",
+                                                                                                                                        "Estimated Cardinality": "59986052"
+                                                                                                                                    },
+                                                                                                                                    "intermediate_rows": 403487,
+                                                                                                                                    "intermediate_size_bytes": 16139480,
+                                                                                                                                    "row_groups_scanned": 496,
+                                                                                                                                    "rows_scanned": 59986052,
+                                                                                                                                    "timing": 0.36974953000000016,
+                                                                                                                                    "total_row_groups_to_scan": 496,
+                                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                                },
+                                                                                                                                {
+                                                                                                                                    "extra_info": {
+                                                                                                                                        "Table": "sf10.main.part",
+                                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                                        "Projections": "p_partkey",
+                                                                                                                                        "Filters": "(p_type = 'ECONOMY ANODIZED STEEL')",
+                                                                                                                                        "Estimated Cardinality": "14185"
+                                                                                                                                    },
+                                                                                                                                    "intermediate_rows": 13452,
+                                                                                                                                    "intermediate_size_bytes": 107616,
+                                                                                                                                    "row_groups_scanned": 18,
+                                                                                                                                    "rows_scanned": 2000000,
+                                                                                                                                    "timing": 0.004635884999999999,
+                                                                                                                                    "total_row_groups_to_scan": 18,
+                                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                                }
+                                                                                                                            ]
+                                                                                                                        }
+                                                                                                                    ]
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "extra_info": {
+                                                                                                                "Join Type": "INNER",
+                                                                                                                "Conditions": "n_regionkey = r_regionkey",
+                                                                                                                "Estimated Cardinality": "5"
+                                                                                                            },
+                                                                                                            "intermediate_rows": 5,
+                                                                                                            "intermediate_size_bytes": 48,
+                                                                                                            "timing": 0.000041779,
+                                                                                                            "type": "HASH_JOIN",
+                                                                                                            "children": [
+                                                                                                                {
+                                                                                                                    "extra_info": {
+                                                                                                                        "Table": "sf10.main.nation",
+                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                        "Projections": [
+                                                                                                                            "n_nationkey",
+                                                                                                                            "n_regionkey"
+                                                                                                                        ],
+                                                                                                                        "Dynamic Filters": "(n_regionkey = 1)",
+                                                                                                                        "Estimated Cardinality": "25"
+                                                                                                                    },
+                                                                                                                    "intermediate_rows": 5,
+                                                                                                                    "intermediate_size_bytes": 40,
+                                                                                                                    "row_groups_scanned": 1,
+                                                                                                                    "rows_scanned": 25,
+                                                                                                                    "timing": 0.000009633,
+                                                                                                                    "total_row_groups_to_scan": 1,
+                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    "extra_info": {
+                                                                                                                        "Table": "sf10.main.region",
+                                                                                                                        "Type": "Sequential Scan",
+                                                                                                                        "Projections": "r_regionkey",
+                                                                                                                        "Filters": "(r_name = 'AMERICA')",
+                                                                                                                        "Estimated Cardinality": "1"
+                                                                                                                    },
+                                                                                                                    "intermediate_rows": 1,
+                                                                                                                    "intermediate_size_bytes": 4,
+                                                                                                                    "row_groups_scanned": 1,
+                                                                                                                    "rows_scanned": 5,
+                                                                                                                    "timing": 0.000013999000000000001,
+                                                                                                                    "total_row_groups_to_scan": 1,
+                                                                                                                    "type": "TABLE_SCAN"
+                                                                                                                }
+                                                                                                            ]
+                                                                                                        }
+                                                                                                    ]
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "extra_info": {
+                                                                                                "Table": "sf10.main.nation",
+                                                                                                "Type": "Sequential Scan",
+                                                                                                "Projections": [
+                                                                                                    "n_nationkey",
+                                                                                                    "n_name"
+                                                                                                ],
+                                                                                                "Estimated Cardinality": "25"
+                                                                                            },
+                                                                                            "intermediate_rows": 25,
+                                                                                            "intermediate_size_bytes": 500,
+                                                                                            "row_groups_scanned": 1,
+                                                                                            "rows_scanned": 25,
+                                                                                            "timing": 0.000016433,
+                                                                                            "total_row_groups_to_scan": 1,
+                                                                                            "type": "TABLE_SCAN"
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000009393,
+        "aggregate_reuse": 0.000015832,
+        "build_side_probe_side": 0.000064939,
+        "column_lifetime": 0.000044871,
+        "common_aggregate": 0.000011435,
+        "common_subexpressions": 0.000012507,
+        "common_subplan": 0.000126293,
+        "cte_filter_pusher": 0.000001663,
+        "cte_inlining": 0.000001221,
+        "deliminator": 0.000002183,
+        "duplicate_groups": 0.000008471,
+        "empty_result_pullup": 0.000001703,
+        "expression_rewriter": 0.000130979,
+        "filter_pullup": 0.000003194,
+        "filter_pushdown": 0.000106315,
+        "grouping_sets": 0.000002383,
+        "in_clause": 0.000001382,
+        "join_elimination": 0.000010204,
+        "join_filter_pushdown": 0.000090203,
+        "join_order": 0.000564504,
+        "late_materialization": 0.000001752,
+        "limit_pushdown": 9.62e-7,
+        "outer_join_simplification": 0.000009323,
+        "partial_aggregate_pushdown": 0.000020408,
+        "partitioned_execution": 0.000001763,
+        "projection_placement": 0.000040525,
+        "projection_pullup": 0.000014539,
+        "redundant_order_keys": 0.000016662,
+        "regex_range": 0.000001332,
+        "reorder_filter": 0.000007069,
+        "row_group_pruner": 6.61e-7,
+        "row_number_rewriter": 0.000001311,
+        "sampling_pushdown": 0.000001092,
+        "scalar_fn_pushdown": 5.2e-7,
+        "statistics_propagation": 0.000359193,
+        "top_n": 9.31e-7,
+        "top_n_window_elimination": 0.000005788,
+        "total_time": 0.001841334,
+        "type_pushdown": 0.000001222,
+        "unnest_rewriter": 0.000002474,
+        "unused_columns": 0.000048817,
+        "window_self_join": 0.000001853
+    },
+    "physical_planner": {
+        "column_binding": 0.000052101,
+        "create_plan": 0.000068404,
+        "resolve_types": 0.000017414,
+        "total_time": 0.000153401
+    },
+    "planner": {
+        "binding_time": 0.0007076,
+        "total_time": 0.000922775
+    },
+    "query": {
+        "cpu_time": 0.6747063690000001,
+        "sql": "SELECT\n    o_year,\n    sum(\n        CASE WHEN nation = 'BRAZIL' THEN\n            volume\n        ELSE\n            0\n        END) / sum(volume) AS mkt_share\nFROM (\n    SELECT\n        extract(year FROM o_orderdate) AS o_year,\n        l_extendedprice * (1 - l_discount) AS volume,\n        n2.n_name AS nation\n    FROM\n        part,\n        supplier,\n        lineitem,\n        orders,\n        customer,\n        nation n1,\n        nation n2,\n        region\n    WHERE\n        p_partkey = l_partkey\n        AND s_suppkey = l_suppkey\n        AND l_orderkey = o_orderkey\n        AND o_custkey = c_custkey\n        AND c_nationkey = n1.n_nationkey\n        AND n1.n_regionkey = r_regionkey\n        AND r_name = 'AMERICA'\n        AND s_nationkey = n2.n_nationkey\n        AND o_orderdate BETWEEN CAST('1995-01-01' AS date)\n        AND CAST('1996-12-31' AS date)\n        AND p_type = 'ECONOMY ANODIZED STEEL') AS all_nations\nGROUP BY\n    o_year\nORDER BY\n    o_year;\n",
+        "total_intermediate_rows": 1249337,
+        "total_intermediate_size_bytes": 44081384,
+        "total_row_groups_scanned": 655,
+        "total_row_groups_to_scan": 655,
+        "total_rows_scanned": 78586107,
+        "total_time": 0.073769436
+    },
+    "system": {
+        "blocked_thread_time": 0.042851999999999994,
+        "peak_buffer_memory": 3436474848,
+        "peak_streaming_buffer_size": 32,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 592707584
+    }
+}

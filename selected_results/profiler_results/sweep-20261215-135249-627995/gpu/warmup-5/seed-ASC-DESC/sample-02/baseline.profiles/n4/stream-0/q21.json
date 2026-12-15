@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.00003641,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 100,
+                    "intermediate_size_bytes": 6496,
+                    "timing": 0.7744824389999999,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000008282,
+        "build_side_probe_side": 0.000026396,
+        "column_lifetime": 0.000039194,
+        "common_aggregate": 0.000005217,
+        "common_subexpressions": 0.000003715,
+        "common_subplan": 0.000097453,
+        "cte_filter_pusher": 0.000001522,
+        "cte_inlining": 0.000001313,
+        "deliminator": 0.000003164,
+        "duplicate_groups": 0.00000775,
+        "empty_result_pullup": 0.000001892,
+        "expression_rewriter": 0.000069004,
+        "extension": 0.000301583,
+        "filter_pullup": 0.000003185,
+        "filter_pushdown": 0.000088,
+        "join_elimination": 0.000013348,
+        "join_filter_pushdown": 0.000064309,
+        "join_order": 0.000227472,
+        "limit_pushdown": 0.000001131,
+        "outer_join_simplification": 0.000012998,
+        "partitioned_execution": 0.000003054,
+        "projection_placement": 0.000003696,
+        "projection_pullup": 0.000010955,
+        "redundant_order_keys": 0.000013218,
+        "regex_range": 0.000001372,
+        "reorder_filter": 0.000004396,
+        "row_group_pruner": 0.000001121,
+        "row_number_rewriter": 0.000001302,
+        "sampling_pushdown": 8.81e-7,
+        "statistics_propagation": 0.000049768,
+        "top_n": 0.000003755,
+        "top_n_window_elimination": 0.000005908,
+        "total_time": 0.001193154,
+        "type_pushdown": 8.61e-7,
+        "unnest_rewriter": 0.000002854,
+        "unused_columns": 0.000053163,
+        "window_self_join": 0.000001872
+    },
+    "physical_planner": {
+        "column_binding": 0.000038543,
+        "create_plan": 0.000224146,
+        "resolve_types": 0.000004356,
+        "total_time": 0.000090544
+    },
+    "planner": {
+        "binding_time": 0.00060614,
+        "total_time": 0.000800146
+    },
+    "query": {
+        "cpu_time": 0.7745188489999999,
+        "sql": "SELECT\n    s_name,\n    count(*) AS numwait\nFROM\n    supplier,\n    lineitem l1,\n    orders,\n    nation\nWHERE\n    s_suppkey = l1.l_suppkey\n    AND o_orderkey = l1.l_orderkey\n    AND o_orderstatus = 'F'\n    AND l1.l_receiptdate > l1.l_commitdate\n    AND EXISTS (\n        SELECT\n            *\n        FROM\n            lineitem l2\n        WHERE\n            l2.l_orderkey = l1.l_orderkey\n            AND l2.l_suppkey <> l1.l_suppkey)\n    AND NOT EXISTS (\n        SELECT\n            *\n        FROM\n            lineitem l3\n        WHERE\n            l3.l_orderkey = l1.l_orderkey\n            AND l3.l_suppkey <> l1.l_suppkey\n            AND l3.l_receiptdate > l3.l_commitdate)\n    AND s_nationkey = n_nationkey\n    AND n_name = 'SAUDI ARABIA'\nGROUP BY\n    s_name\nORDER BY\n    numwait DESC,\n    s_name\nLIMIT 100;\n",
+        "total_intermediate_rows": 100,
+        "total_intermediate_size_bytes": 6496,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.777626916
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2709504,
+        "peak_streaming_buffer_size": 6496,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

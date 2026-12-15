@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000017935,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 16,
+                    "timing": 0.173357151,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000006549,
+        "build_side_probe_side": 0.00001401,
+        "column_lifetime": 0.000012236,
+        "common_aggregate": 0.000002484,
+        "common_subexpressions": 0.000005698,
+        "common_subplan": 0.000082703,
+        "cte_filter_pusher": 9.01e-7,
+        "cte_inlining": 0.000001002,
+        "deliminator": 5.61e-7,
+        "duplicate_groups": 0.000006399,
+        "empty_result_pullup": 0.000001031,
+        "expression_rewriter": 0.000622522,
+        "extension": 0.000290118,
+        "filter_pullup": 0.000002073,
+        "filter_pushdown": 0.000078768,
+        "join_elimination": 0.000004716,
+        "join_filter_pushdown": 0.000031213,
+        "join_order": 0.000173327,
+        "limit_pushdown": 7.01e-7,
+        "outer_join_simplification": 0.000005517,
+        "partitioned_execution": 0.000001021,
+        "projection_placement": 0.000002043,
+        "projection_pullup": 0.000002834,
+        "redundant_order_keys": 0.000006569,
+        "regex_range": 7.41e-7,
+        "reorder_filter": 0.000012166,
+        "row_group_pruner": 5.31e-7,
+        "row_number_rewriter": 6.81e-7,
+        "sampling_pushdown": 4.71e-7,
+        "statistics_propagation": 0.000093978,
+        "top_n": 5.61e-7,
+        "top_n_window_elimination": 0.000003915,
+        "total_time": 0.001573655,
+        "type_pushdown": 6.1e-7,
+        "unnest_rewriter": 0.000001112,
+        "unused_columns": 0.000053994,
+        "window_self_join": 7.91e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000038042,
+        "create_plan": 0.000185395,
+        "resolve_types": 0.000002784,
+        "total_time": 0.000049548
+    },
+    "planner": {
+        "binding_time": 0.00035784,
+        "total_time": 0.000412455
+    },
+    "query": {
+        "cpu_time": 0.17337508599999998,
+        "sql": "SELECT\n    sum(l_extendedprice * (1 - l_discount)) AS revenue\nFROM\n    lineitem,\n    part\nWHERE (p_partkey = l_partkey\n    AND p_brand = 'Brand#12'\n    AND p_container IN ('SM CASE', 'SM BOX', 'SM PACK', 'SM PKG')\n    AND l_quantity >= 1\n    AND l_quantity <= 1 + 10\n    AND p_size BETWEEN 1 AND 5\n    AND l_shipmode IN ('AIR', 'AIR REG')\n    AND l_shipinstruct = 'DELIVER IN PERSON')\n    OR (p_partkey = l_partkey\n        AND p_brand = 'Brand#23'\n        AND p_container IN ('MED BAG', 'MED BOX', 'MED PKG', 'MED PACK')\n        AND l_quantity >= 10\n        AND l_quantity <= 10 + 10\n        AND p_size BETWEEN 1 AND 10\n        AND l_shipmode IN ('AIR', 'AIR REG')\n        AND l_shipinstruct = 'DELIVER IN PERSON')\n    OR (p_partkey = l_partkey\n        AND p_brand = 'Brand#34'\n        AND p_container IN ('LG CASE', 'LG BOX', 'LG PACK', 'LG PKG')\n        AND l_quantity >= 20\n        AND l_quantity <= 20 + 10\n        AND p_size BETWEEN 1 AND 15\n        AND l_shipmode IN ('AIR', 'AIR REG')\n        AND l_shipinstruct = 'DELIVER IN PERSON');\n",
+        "total_intermediate_rows": 1,
+        "total_intermediate_size_bytes": 16,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.176386939
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2428928,
+        "peak_streaming_buffer_size": 16,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

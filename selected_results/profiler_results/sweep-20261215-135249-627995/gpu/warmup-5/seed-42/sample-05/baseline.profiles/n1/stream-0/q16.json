@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000512791,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 27840,
+                    "intermediate_size_bytes": 2052352,
+                    "timing": 0.038964650999999996,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000006109,
+        "build_side_probe_side": 0.000014139,
+        "column_lifetime": 0.000013107,
+        "common_aggregate": 0.000001932,
+        "common_subexpressions": 0.000002633,
+        "common_subplan": 0.000069405,
+        "cte_filter_pusher": 7.81e-7,
+        "cte_inlining": 7.41e-7,
+        "deliminator": 7.81e-7,
+        "duplicate_groups": 0.000005447,
+        "empty_result_pullup": 7.91e-7,
+        "expression_rewriter": 0.000075453,
+        "extension": 0.000218629,
+        "filter_pullup": 0.000002073,
+        "filter_pushdown": 0.000064278,
+        "join_elimination": 0.000007991,
+        "join_filter_pushdown": 0.000031503,
+        "join_order": 0.00013911,
+        "limit_pushdown": 6.11e-7,
+        "outer_join_simplification": 0.000005577,
+        "partitioned_execution": 7.71e-7,
+        "projection_placement": 0.000002133,
+        "projection_pullup": 0.000003845,
+        "redundant_order_keys": 0.000008101,
+        "regex_range": 9.81e-7,
+        "reorder_filter": 0.000002103,
+        "row_group_pruner": 3.5e-7,
+        "row_number_rewriter": 7.11e-7,
+        "sampling_pushdown": 4e-7,
+        "statistics_propagation": 0.000040406,
+        "top_n": 5.6e-7,
+        "top_n_window_elimination": 0.000003405,
+        "total_time": 0.000806926,
+        "type_pushdown": 6.51e-7,
+        "unnest_rewriter": 0.000001391,
+        "unused_columns": 0.000025124,
+        "window_self_join": 6.31e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.00002917,
+        "create_plan": 0.000177924,
+        "resolve_types": 0.000003425,
+        "total_time": 0.000057859
+    },
+    "planner": {
+        "binding_time": 0.000271182,
+        "total_time": 0.000339245
+    },
+    "query": {
+        "cpu_time": 0.039477441999999995,
+        "sql": "SELECT\n    p_brand,\n    p_type,\n    p_size,\n    count(DISTINCT ps_suppkey) AS supplier_cnt\nFROM\n    partsupp,\n    part\nWHERE\n    p_partkey = ps_partkey\n    AND p_brand <> 'Brand#45'\n    AND p_type NOT LIKE 'MEDIUM POLISHED%'\n    AND p_size IN (49, 14, 23, 45, 19, 3, 36, 9)\n    AND ps_suppkey NOT IN (\n        SELECT\n            s_suppkey\n        FROM\n            supplier\n        WHERE\n            s_comment LIKE '%Customer%Complaints%')\nGROUP BY\n    p_brand,\n    p_type,\n    p_size\nORDER BY\n    supplier_cnt DESC,\n    p_brand,\n    p_type,\n    p_size;\n",
+        "total_intermediate_rows": 27840,
+        "total_intermediate_size_bytes": 2052352,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.046583841
+    },
+    "system": {
+        "blocked_thread_time": 0.038505000000000005,
+        "peak_buffer_memory": 4179968,
+        "peak_streaming_buffer_size": 2052352,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 2097152
+    }
+}

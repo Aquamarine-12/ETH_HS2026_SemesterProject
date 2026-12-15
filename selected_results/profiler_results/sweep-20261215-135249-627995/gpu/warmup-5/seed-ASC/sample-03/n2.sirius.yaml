@@ -1,0 +1,11 @@
+sirius:
+  max_concurrent_queries: 5
+  topology:
+    num_gpus: 1
+  executor:
+    scan_manager:
+      backend: kvikio
+  telemetry:
+    enable_quent: true
+    enable_nvtx: false
+    output_directory: "/home/ahurjui/projects/ETH_HS2026_SemesterProject/benchmark/results/sweep-20261215-135249-627995/gpu/warmup-5/seed-ASC/sample-03/baseline.profiles/quent"

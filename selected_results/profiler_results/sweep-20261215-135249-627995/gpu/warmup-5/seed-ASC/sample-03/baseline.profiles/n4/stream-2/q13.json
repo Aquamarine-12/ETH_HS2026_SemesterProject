@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000021969,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 46,
+                    "intermediate_size_bytes": 736,
+                    "timing": 0.163586716,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003896,
+        "build_side_probe_side": 0.000006459,
+        "column_lifetime": 0.000005117,
+        "common_aggregate": 0.000001262,
+        "common_subexpressions": 0.000001272,
+        "common_subplan": 0.00002922,
+        "cte_filter_pusher": 3.21e-7,
+        "cte_inlining": 3.41e-7,
+        "deliminator": 2.6e-7,
+        "duplicate_groups": 0.000002213,
+        "empty_result_pullup": 3.71e-7,
+        "expression_rewriter": 0.00001468,
+        "extension": 0.000115588,
+        "filter_pullup": 7.01e-7,
+        "filter_pushdown": 0.000021289,
+        "join_elimination": 0.000005077,
+        "join_filter_pushdown": 0.000028009,
+        "join_order": 0.000070957,
+        "limit_pushdown": 2.5e-7,
+        "outer_join_simplification": 0.000003185,
+        "partitioned_execution": 5.41e-7,
+        "projection_placement": 0.000001112,
+        "projection_pullup": 0.000001953,
+        "redundant_order_keys": 0.000005258,
+        "regex_range": 2.4e-7,
+        "reorder_filter": 6.81e-7,
+        "row_group_pruner": 2.4e-7,
+        "row_number_rewriter": 3.31e-7,
+        "sampling_pushdown": 2.21e-7,
+        "statistics_propagation": 0.00001464,
+        "top_n": 2.91e-7,
+        "top_n_window_elimination": 0.000001322,
+        "total_time": 0.000383596,
+        "type_pushdown": 3.2e-7,
+        "unnest_rewriter": 4.81e-7,
+        "unused_columns": 0.000012457,
+        "window_self_join": 3.41e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000012548,
+        "create_plan": 0.000071147,
+        "resolve_types": 0.000002003,
+        "total_time": 0.000030361
+    },
+    "planner": {
+        "binding_time": 0.00013871,
+        "total_time": 0.000174799
+    },
+    "query": {
+        "cpu_time": 0.163608685,
+        "sql": "SELECT\n    c_count,\n    count(*) AS custdist\nFROM (\n    SELECT\n        c_custkey,\n        count(o_orderkey)\n    FROM\n        customer\n    LEFT OUTER JOIN orders ON c_custkey = o_custkey\n    AND o_comment NOT LIKE '%special%requests%'\nGROUP BY\n    c_custkey) AS c_orders (c_custkey,\n        c_count)\nGROUP BY\n    c_count\nORDER BY\n    custdist DESC,\n    c_count DESC;\n",
+        "total_intermediate_rows": 46,
+        "total_intermediate_size_bytes": 736,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.164673305
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2535424,
+        "peak_streaming_buffer_size": 736,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

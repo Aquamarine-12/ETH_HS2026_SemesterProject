@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000039794,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 4,
+                    "intermediate_size_bytes": 512,
+                    "timing": 0.53577959,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000100978,
+        "build_side_probe_side": 0.000003485,
+        "column_lifetime": 0.000008822,
+        "common_aggregate": 0.00000768,
+        "common_subexpressions": 0.000029881,
+        "common_subplan": 0.000009573,
+        "cte_filter_pusher": 2.9e-7,
+        "cte_inlining": 4.5e-7,
+        "deliminator": 3.61e-7,
+        "duplicate_groups": 0.000009903,
+        "empty_result_pullup": 2.41e-7,
+        "expression_rewriter": 0.000077085,
+        "extension": 0.000294163,
+        "filter_pullup": 7.01e-7,
+        "filter_pushdown": 0.000020298,
+        "join_elimination": 0.000007721,
+        "join_filter_pushdown": 0.000001362,
+        "join_order": 0.000072019,
+        "limit_pushdown": 3.01e-7,
+        "outer_join_simplification": 0.000005738,
+        "partitioned_execution": 7.51e-7,
+        "projection_placement": 0.000003084,
+        "projection_pullup": 0.000006899,
+        "redundant_order_keys": 0.000005999,
+        "regex_range": 2.6e-7,
+        "reorder_filter": 0.000001612,
+        "row_group_pruner": 2.9e-7,
+        "row_number_rewriter": 3e-7,
+        "sampling_pushdown": 2.41e-7,
+        "statistics_propagation": 0.000077677,
+        "top_n": 3.21e-7,
+        "top_n_window_elimination": 0.000002383,
+        "total_time": 0.000847751,
+        "type_pushdown": 2.9e-7,
+        "unnest_rewriter": 5.11e-7,
+        "unused_columns": 0.000039043,
+        "window_self_join": 3.2e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000026206,
+        "create_plan": 0.000091125,
+        "resolve_types": 0.000004496,
+        "total_time": 0.000050379
+    },
+    "planner": {
+        "binding_time": 0.000349509,
+        "total_time": 0.000403953
+    },
+    "query": {
+        "cpu_time": 0.535819384,
+        "sql": "SELECT\n    l_returnflag,\n    l_linestatus,\n    sum(l_quantity) AS sum_qty,\n    sum(l_extendedprice) AS sum_base_price,\n    sum(l_extendedprice * (1 - l_discount)) AS sum_disc_price,\n    sum(l_extendedprice * (1 - l_discount) * (1 + l_tax)) AS sum_charge,\n    avg(l_quantity) AS avg_qty,\n    avg(l_extendedprice) AS avg_price,\n    avg(l_discount) AS avg_disc,\n    count(*) AS count_order\nFROM\n    lineitem\nWHERE\n    l_shipdate <= CAST('1998-09-02' AS date)\nGROUP BY\n    l_returnflag,\n    l_linestatus\nORDER BY\n    l_returnflag,\n    l_linestatus;\n",
+        "total_intermediate_rows": 4,
+        "total_intermediate_size_bytes": 512,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.537862773
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 3620864,
+        "peak_streaming_buffer_size": 512,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 524288
+    }
+}

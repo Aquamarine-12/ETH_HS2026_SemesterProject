@@ -1,0 +1,220 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000005908,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": "sum(#0)",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 16,
+                    "timing": 0.00015382500000000004,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": "(l_extendedprice * (1.00 - l_discount))",
+                                "Estimated Cardinality": "23994"
+                            },
+                            "intermediate_rows": 1134,
+                            "intermediate_size_bytes": 9072,
+                            "timing": 0.0003754289999999999,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Join Type": "INNER",
+                                        "Conditions": [
+                                            "l_partkey = p_partkey",
+                                            "(((l_quantity <= 11.00) AND (p_size <= 5) AND (p_brand = 'Brand#12') AND (p_container IN ('SM CASE', 'SM BOX', 'SM PACK', 'SM PKG'))) OR ((l_quantity >= 10.00) AND (l_quantity <= 20.00) AND (p_size <= 10) AND (p_brand = 'Brand#23') AND (p_container IN ('MED BAG', 'MED BOX', 'MED PKG', 'MED PACK'))) OR ((l_quantity >= 20.00) AND (l_quantity <= 30.00) AND (p_size <= 15) AND (p_brand = 'Brand#34') AND (p_container IN ('LG CASE', 'LG BOX', 'LG PACK', 'LG PKG'))))"
+                                        ],
+                                        "Estimated Cardinality": "23994"
+                                    },
+                                    "intermediate_rows": 1134,
+                                    "intermediate_size_bytes": 68040,
+                                    "timing": 0.009458626999999999,
+                                    "type": "HASH_JOIN",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Projections": [
+                                                    "#0",
+                                                    "#1",
+                                                    "#3",
+                                                    "#4"
+                                                ],
+                                                "Estimated Cardinality": "2999302"
+                                            },
+                                            "intermediate_rows": 3052,
+                                            "intermediate_size_bytes": 97664,
+                                            "timing": 0.000077678,
+                                            "type": "PROJECTION",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Expression": "((l_shipmode = 'AIR') OR (l_shipmode = 'AIR REG'))",
+                                                        "Estimated Cardinality": "2999302"
+                                                    },
+                                                    "intermediate_rows": 3052,
+                                                    "intermediate_size_bytes": 146496,
+                                                    "timing": 0.035487881,
+                                                    "type": "FILTER",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Table": "sf10.main.lineitem",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": [
+                                                                    "l_partkey",
+                                                                    "l_quantity",
+                                                                    "l_shipmode",
+                                                                    "l_extendedprice",
+                                                                    "l_discount"
+                                                                ],
+                                                                "Filters": [
+                                                                    "((l_quantity <= 11.00) OR ((l_quantity >= 10.00) AND (l_quantity <= 20.00)) OR ((l_quantity >= 20.00) AND (l_quantity <= 30.00)))",
+                                                                    "optional: (l_shipmode IN ('AIR', 'AIR REG'))",
+                                                                    "(l_shipinstruct = 'DELIVER IN PERSON')"
+                                                                ],
+                                                                "Dynamic Filters": "optional: l_partkey IN PRF(p_partkey)",
+                                                                "Estimated Cardinality": "14996513"
+                                                            },
+                                                            "intermediate_rows": 21309,
+                                                            "intermediate_size_bytes": 4894832,
+                                                            "row_groups_scanned": 496,
+                                                            "rows_scanned": 59986052,
+                                                            "timing": 0.6028916820000002,
+                                                            "total_row_groups_to_scan": 496,
+                                                            "type": "TABLE_SCAN"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "extra_info": {
+                                                "Expression": "(((p_size <= 5) AND ((p_brand = 'Brand#12') AND ((p_container = 'SM CASE') OR (p_container = 'SM BOX') OR (p_container = 'SM PACK') OR (p_container = 'SM PKG')))) OR ((p_size <= 10) AND ((p_brand = 'Brand#23') AND ((p_container = 'MED BAG') OR (p_container = 'MED BOX') OR (p_container = 'MED PKG') OR (p_container = 'MED PACK')))) OR ((p_size <= 15) AND ((p_brand = 'Brand#34') AND ((p_container = 'LG CASE') OR (p_container = 'LG BOX') OR (p_container = 'LG PACK') OR (p_container = 'LG PKG')))))",
+                                                "Estimated Cardinality": "80000"
+                                            },
+                                            "intermediate_rows": 4754,
+                                            "intermediate_size_bytes": 209176,
+                                            "timing": 0.015155985,
+                                            "type": "FILTER",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Table": "sf10.main.part",
+                                                        "Type": "Sequential Scan",
+                                                        "Projections": [
+                                                            "p_partkey",
+                                                            "p_brand",
+                                                            "p_container",
+                                                            "p_size"
+                                                        ],
+                                                        "Filters": [
+                                                            "(((p_brand = 'Brand#12') OR (p_brand = 'Brand#23')) OR (p_brand = 'Brand#34'))",
+                                                            "(((p_container IN ('SM CASE', 'SM BOX', 'SM PACK', 'SM PKG')) OR (p_container IN ('MED BAG', 'MED BOX', 'MED PKG', 'MED PACK'))) OR (p_container IN ('LG CASE', 'LG BOX', 'LG PACK', 'LG PKG')))"
+                                                        ],
+                                                        "Estimated Cardinality": "400000"
+                                                    },
+                                                    "intermediate_rows": 72014,
+                                                    "intermediate_size_bytes": 3666280,
+                                                    "row_groups_scanned": 18,
+                                                    "rows_scanned": 2000000,
+                                                    "timing": 0.01106277,
+                                                    "total_row_groups_to_scan": 18,
+                                                    "type": "TABLE_SCAN"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000008582,
+        "aggregate_reuse": 0.00000721,
+        "build_side_probe_side": 0.000012337,
+        "column_lifetime": 0.000018055,
+        "common_aggregate": 0.000004677,
+        "common_subexpressions": 0.000006329,
+        "common_subplan": 0.000128537,
+        "cte_filter_pusher": 0.000001723,
+        "cte_inlining": 8.81e-7,
+        "deliminator": 0.000002534,
+        "duplicate_groups": 0.000008301,
+        "empty_result_pullup": 0.000001322,
+        "expression_rewriter": 0.000632848,
+        "filter_pullup": 0.000003375,
+        "filter_pushdown": 0.000088782,
+        "grouping_sets": 0.000003775,
+        "in_clause": 0.000008612,
+        "join_elimination": 0.000006129,
+        "join_filter_pushdown": 0.000044551,
+        "join_order": 0.000192494,
+        "late_materialization": 0.000001642,
+        "limit_pushdown": 9.51e-7,
+        "outer_join_simplification": 0.000006779,
+        "partial_aggregate_pushdown": 0.000004787,
+        "partitioned_execution": 0.000001983,
+        "projection_placement": 0.000003005,
+        "projection_pullup": 0.000003975,
+        "redundant_order_keys": 0.00000727,
+        "regex_range": 0.000001372,
+        "reorder_filter": 0.000018295,
+        "row_group_pruner": 4.71e-7,
+        "row_number_rewriter": 9.41e-7,
+        "sampling_pushdown": 6.91e-7,
+        "scalar_fn_pushdown": 2.81e-7,
+        "statistics_propagation": 0.000146821,
+        "top_n": 0.000001181,
+        "top_n_window_elimination": 0.000005668,
+        "total_time": 0.001540362,
+        "type_pushdown": 9.12e-7,
+        "unnest_rewriter": 0.000002153,
+        "unused_columns": 0.000076335,
+        "window_self_join": 0.000001853
+    },
+    "physical_planner": {
+        "column_binding": 0.000010444,
+        "create_plan": 0.000036019,
+        "resolve_types": 4.3e-7,
+        "total_time": 0.000054074
+    },
+    "planner": {
+        "binding_time": 0.000417782,
+        "total_time": 0.000530327
+    },
+    "query": {
+        "cpu_time": 0.6746697850000002,
+        "sql": "SELECT\n    sum(l_extendedprice * (1 - l_discount)) AS revenue\nFROM\n    lineitem,\n    part\nWHERE (p_partkey = l_partkey\n    AND p_brand = 'Brand#12'\n    AND p_container IN ('SM CASE', 'SM BOX', 'SM PACK', 'SM PKG')\n    AND l_quantity >= 1\n    AND l_quantity <= 1 + 10\n    AND p_size BETWEEN 1 AND 5\n    AND l_shipmode IN ('AIR', 'AIR REG')\n    AND l_shipinstruct = 'DELIVER IN PERSON')\n    OR (p_partkey = l_partkey\n        AND p_brand = 'Brand#23'\n        AND p_container IN ('MED BAG', 'MED BOX', 'MED PKG', 'MED PACK')\n        AND l_quantity >= 10\n        AND l_quantity <= 10 + 10\n        AND p_size BETWEEN 1 AND 10\n        AND l_shipmode IN ('AIR', 'AIR REG')\n        AND l_shipinstruct = 'DELIVER IN PERSON')\n    OR (p_partkey = l_partkey\n        AND p_brand = 'Brand#34'\n        AND p_container IN ('LG CASE', 'LG BOX', 'LG PACK', 'LG PKG')\n        AND l_quantity >= 20\n        AND l_quantity <= 20 + 10\n        AND p_size BETWEEN 1 AND 15\n        AND l_shipmode IN ('AIR', 'AIR REG')\n        AND l_shipinstruct = 'DELIVER IN PERSON');\n",
+        "total_intermediate_rows": 106450,
+        "total_intermediate_size_bytes": 9091576,
+        "total_row_groups_scanned": 514,
+        "total_row_groups_to_scan": 514,
+        "total_rows_scanned": 61986052,
+        "total_time": 0.025042859
+    },
+    "system": {
+        "blocked_thread_time": 0.010471999999999999,
+        "peak_buffer_memory": 1954799360,
+        "peak_streaming_buffer_size": 16,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 71303168
+    }
+}

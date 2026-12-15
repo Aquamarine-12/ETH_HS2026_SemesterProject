@@ -1,0 +1,4 @@
+{"id":"01a279c5-12da-725f-8523-b536e362bd61","timestamp":1797339288282058234,"data":{"Spawned":{"label":"gpu_pipeline-gpu0-exec-0","group_id":{"target":"01a279c5-12cd-7046-9034-f94aa706aed1","data":null}}}}
+{"id":"01a279c5-12da-725f-8523-b5378d94aa25","timestamp":1797339288282232562,"data":{"Spawned":{"label":"gpu_pipeline-gpu0-exec-1","group_id":{"target":"01a279c5-12cd-7046-9034-f94aa706aed1","data":null}}}}
+{"id":"01a279c5-12da-725f-8523-b538c2e0c44c","timestamp":1797339288282242246,"data":{"Spawned":{"label":"gpu_pipeline-gpu0-exec-2","group_id":{"target":"01a279c5-12cd-7046-9034-f94aa706aed1","data":null}}}}
+{"id":"01a279c5-12da-725f-8523-b5392f7ccc36","timestamp":1797339288282341571,"data":{"Spawned":{"label":"gpu_pipeline-gpu0-exec-3","group_id":{"target":"01a279c5-12cd-7046-9034-f94aa706aed1","data":null}}}}

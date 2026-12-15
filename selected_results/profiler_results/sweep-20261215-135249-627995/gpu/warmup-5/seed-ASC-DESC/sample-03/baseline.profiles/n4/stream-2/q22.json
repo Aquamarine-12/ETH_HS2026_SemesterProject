@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000019398,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 7,
+                    "intermediate_size_bytes": 280,
+                    "timing": 0.230085404,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000025355,
+        "build_side_probe_side": 0.000011876,
+        "column_lifetime": 0.000009842,
+        "common_aggregate": 0.000002393,
+        "common_subexpressions": 0.000005127,
+        "common_subplan": 0.000069415,
+        "cte_filter_pusher": 4.51e-7,
+        "cte_inlining": 5.5e-7,
+        "deliminator": 0.000002644,
+        "duplicate_groups": 0.000005928,
+        "empty_result_pullup": 0.000001052,
+        "expression_rewriter": 0.000075793,
+        "extension": 0.00019768,
+        "filter_pullup": 0.000002023,
+        "filter_pushdown": 0.000053774,
+        "join_elimination": 0.00000728,
+        "join_filter_pushdown": 0.000022181,
+        "join_order": 0.000144287,
+        "limit_pushdown": 4.51e-7,
+        "outer_join_simplification": 0.000006288,
+        "partitioned_execution": 9.71e-7,
+        "projection_placement": 0.000011595,
+        "projection_pullup": 0.000013108,
+        "redundant_order_keys": 0.000005398,
+        "regex_range": 5.41e-7,
+        "reorder_filter": 0.000002383,
+        "row_group_pruner": 3.21e-7,
+        "row_number_rewriter": 4.81e-7,
+        "sampling_pushdown": 3.41e-7,
+        "statistics_propagation": 0.000055556,
+        "top_n": 4.11e-7,
+        "top_n_window_elimination": 0.000001612,
+        "total_time": 0.000813955,
+        "type_pushdown": 4.61e-7,
+        "unnest_rewriter": 7.81e-7,
+        "unused_columns": 0.000032644,
+        "window_self_join": 4.51e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000025484,
+        "create_plan": 0.000143617,
+        "resolve_types": 0.000003605,
+        "total_time": 0.000056367
+    },
+    "planner": {
+        "binding_time": 0.000352322,
+        "total_time": 0.000430109
+    },
+    "query": {
+        "cpu_time": 0.230104802,
+        "sql": "SELECT\n    cntrycode,\n    count(*) AS numcust,\n    sum(c_acctbal) AS totacctbal\nFROM (\n    SELECT\n        substring(c_phone FROM 1 FOR 2) AS cntrycode,\n        c_acctbal\n    FROM\n        customer\n    WHERE\n        substring(c_phone FROM 1 FOR 2) IN ('13', '31', '23', '29', '30', '18', '17')\n        AND c_acctbal > (\n            SELECT\n                avg(c_acctbal)\n            FROM\n                customer\n            WHERE\n                c_acctbal > 0.00\n                AND substring(c_phone FROM 1 FOR 2) IN ('13', '31', '23', '29', '30', '18', '17'))\n            AND NOT EXISTS (\n                SELECT\n                    *\n                FROM\n                    orders\n                WHERE\n                    o_custkey = c_custkey)) AS custsale\nGROUP BY\n    cntrycode\nORDER BY\n    cntrycode;\n",
+        "total_intermediate_rows": 7,
+        "total_intermediate_size_bytes": 280,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.231985336
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2484224,
+        "peak_streaming_buffer_size": 280,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

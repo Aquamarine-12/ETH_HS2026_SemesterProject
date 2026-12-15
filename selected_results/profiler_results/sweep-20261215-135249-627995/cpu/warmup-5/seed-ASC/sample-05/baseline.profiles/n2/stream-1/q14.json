@@ -1,0 +1,213 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000005468,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Projections": "promo_revenue",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 8,
+                    "timing": 0.000012206,
+                    "type": "PROJECTION",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Aggregates": [
+                                    "sum(#0)",
+                                    "sum(#1)"
+                                ],
+                                "Estimated Cardinality": "1"
+                            },
+                            "intermediate_rows": 1,
+                            "intermediate_size_bytes": 32,
+                            "timing": 0.0019705970000000006,
+                            "type": "UNGROUPED_AGGREGATE",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Projections": [
+                                            "CASE  WHEN (prefix(p_type, 'PROMO')) THEN ((l_extendedprice * (1.00 - l_discount))) ELSE 0.0000 END",
+                                            "(l_extendedprice * (1.00 - l_discount))"
+                                        ],
+                                        "Estimated Cardinality": "11997210"
+                                    },
+                                    "intermediate_rows": 749223,
+                                    "intermediate_size_bytes": 11987568,
+                                    "timing": 0.008537454,
+                                    "type": "PROJECTION",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Join Type": "INNER",
+                                                "Conditions": "l_partkey = p_partkey",
+                                                "Estimated Cardinality": "11997210"
+                                            },
+                                            "intermediate_rows": 749223,
+                                            "intermediate_size_bytes": 46810336,
+                                            "timing": 0.40602822299999997,
+                                            "type": "HASH_JOIN",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "CAST(#0 AS INTEGER)",
+                                                            "#1",
+                                                            "#2"
+                                                        ],
+                                                        "Estimated Cardinality": "11997210"
+                                                    },
+                                                    "intermediate_rows": 749223,
+                                                    "intermediate_size_bytes": 14984460,
+                                                    "timing": 0.009562200000000009,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Table": "sf10.main.lineitem",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": [
+                                                                    "l_partkey",
+                                                                    "l_extendedprice",
+                                                                    "l_discount"
+                                                                ],
+                                                                "Filters": "((l_shipdate >= '1995-09-01'::DATE) AND (l_shipdate < '1995-10-01'::DATE))",
+                                                                "Dynamic Filters": "optional: l_partkey IN PRF(p_partkey)",
+                                                                "Estimated Cardinality": "11997210"
+                                                            },
+                                                            "intermediate_rows": 749223,
+                                                            "intermediate_size_bytes": 17981352,
+                                                            "row_groups_scanned": 496,
+                                                            "rows_scanned": 59986052,
+                                                            "timing": 0.2613495240000001,
+                                                            "total_row_groups_to_scan": 496,
+                                                            "type": "TABLE_SCAN"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "extra_info": {
+                                                        "Projections": [
+                                                            "CAST(#0 AS INTEGER)",
+                                                            "#1"
+                                                        ],
+                                                        "Estimated Cardinality": "2000000"
+                                                    },
+                                                    "intermediate_rows": 2000000,
+                                                    "intermediate_size_bytes": 40248832,
+                                                    "timing": 0.000385422,
+                                                    "type": "PROJECTION",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Table": "sf10.main.part",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": [
+                                                                    "p_partkey",
+                                                                    "p_type"
+                                                                ],
+                                                                "Estimated Cardinality": "2000000"
+                                                            },
+                                                            "intermediate_rows": 2000000,
+                                                            "intermediate_size_bytes": 48248832,
+                                                            "row_groups_scanned": 18,
+                                                            "rows_scanned": 2000000,
+                                                            "timing": 0.0016910890000000002,
+                                                            "total_row_groups_to_scan": 18,
+                                                            "type": "TABLE_SCAN"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000006879,
+        "aggregate_reuse": 0.000004386,
+        "build_side_probe_side": 0.000010975,
+        "column_lifetime": 0.000010434,
+        "common_aggregate": 0.000005498,
+        "common_subexpressions": 0.000011246,
+        "common_subplan": 0.000050389,
+        "cte_filter_pusher": 0.000001231,
+        "cte_inlining": 8.21e-7,
+        "deliminator": 0.000002343,
+        "duplicate_groups": 0.000003375,
+        "empty_result_pullup": 7.81e-7,
+        "expression_rewriter": 0.000082803,
+        "filter_pullup": 0.000002283,
+        "filter_pushdown": 0.000041346,
+        "grouping_sets": 0.000001271,
+        "in_clause": 7.91e-7,
+        "join_elimination": 0.000004406,
+        "join_filter_pushdown": 0.000046243,
+        "join_order": 0.000110511,
+        "late_materialization": 8.82e-7,
+        "limit_pushdown": 7.91e-7,
+        "outer_join_simplification": 0.000004997,
+        "partial_aggregate_pushdown": 0.000002644,
+        "partitioned_execution": 0.000001622,
+        "projection_placement": 0.000003414,
+        "projection_pullup": 0.000005377,
+        "redundant_order_keys": 0.000005918,
+        "regex_range": 9.82e-7,
+        "reorder_filter": 0.000001262,
+        "row_group_pruner": 5.61e-7,
+        "row_number_rewriter": 7.31e-7,
+        "sampling_pushdown": 6.51e-7,
+        "scalar_fn_pushdown": 3e-7,
+        "statistics_propagation": 0.000140582,
+        "top_n": 6.41e-7,
+        "top_n_window_elimination": 0.000005377,
+        "total_time": 0.000666213,
+        "type_pushdown": 9.31e-7,
+        "unnest_rewriter": 0.000001792,
+        "unused_columns": 0.000021139,
+        "window_self_join": 0.000001452
+    },
+    "physical_planner": {
+        "column_binding": 0.000008411,
+        "create_plan": 0.000031853,
+        "resolve_types": 3.91e-7,
+        "total_time": 0.000047836
+    },
+    "planner": {
+        "binding_time": 0.000389975,
+        "total_time": 0.000484444
+    },
+    "query": {
+        "cpu_time": 0.6895421830000001,
+        "sql": "SELECT\n    100.00 * sum(\n        CASE WHEN p_type LIKE 'PROMO%' THEN\n            l_extendedprice * (1 - l_discount)\n        ELSE\n            0\n        END) / sum(l_extendedprice * (1 - l_discount)) AS promo_revenue\nFROM\n    lineitem,\n    part\nWHERE\n    l_partkey = p_partkey\n    AND l_shipdate >= date '1995-09-01'\n    AND l_shipdate < CAST('1995-10-01' AS date);\n",
+        "total_intermediate_rows": 6996894,
+        "total_intermediate_size_bytes": 180261420,
+        "total_row_groups_scanned": 514,
+        "total_row_groups_to_scan": 514,
+        "total_rows_scanned": 61986052,
+        "total_time": 0.03476659
+    },
+    "system": {
+        "blocked_thread_time": 0.015587,
+        "peak_buffer_memory": 2257753504,
+        "peak_streaming_buffer_size": 8,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 184549376
+    }
+}

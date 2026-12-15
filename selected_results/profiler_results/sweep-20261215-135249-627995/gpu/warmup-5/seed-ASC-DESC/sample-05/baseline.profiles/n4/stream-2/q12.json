@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000032294,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 2,
+                    "intermediate_size_bytes": 96,
+                    "timing": 0.40449717,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003564,
+        "build_side_probe_side": 0.000007981,
+        "column_lifetime": 0.000008332,
+        "common_aggregate": 0.000004677,
+        "common_subexpressions": 0.000010013,
+        "common_subplan": 0.000050319,
+        "cte_filter_pusher": 3.3e-7,
+        "cte_inlining": 3.7e-7,
+        "deliminator": 2.7e-7,
+        "duplicate_groups": 0.000003565,
+        "empty_result_pullup": 3.91e-7,
+        "expression_rewriter": 0.000076554,
+        "extension": 0.000167811,
+        "filter_pullup": 8.21e-7,
+        "filter_pushdown": 0.000055336,
+        "join_elimination": 0.000005578,
+        "join_filter_pushdown": 0.000022881,
+        "join_order": 0.000115478,
+        "limit_pushdown": 3e-7,
+        "outer_join_simplification": 0.000004165,
+        "partitioned_execution": 6.11e-7,
+        "projection_placement": 0.000001222,
+        "projection_pullup": 0.000002143,
+        "redundant_order_keys": 0.000006148,
+        "regex_range": 3.9e-7,
+        "reorder_filter": 0.000004686,
+        "row_group_pruner": 2.3e-7,
+        "row_number_rewriter": 3e-7,
+        "sampling_pushdown": 2.61e-7,
+        "statistics_propagation": 0.000041447,
+        "top_n": 2.91e-7,
+        "top_n_window_elimination": 0.000001242,
+        "total_time": 0.000655779,
+        "type_pushdown": 2.7e-7,
+        "unnest_rewriter": 5.31e-7,
+        "unused_columns": 0.000020588,
+        "window_self_join": 3.1e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000017633,
+        "create_plan": 0.000104002,
+        "resolve_types": 0.000001943,
+        "total_time": 0.000037932
+    },
+    "planner": {
+        "binding_time": 0.000191002,
+        "total_time": 0.000233309
+    },
+    "query": {
+        "cpu_time": 0.404529464,
+        "sql": "SELECT\n    l_shipmode,\n    sum(\n        CASE WHEN o_orderpriority = '1-URGENT'\n            OR o_orderpriority = '2-HIGH' THEN\n            1\n        ELSE\n            0\n        END) AS high_line_count,\n    sum(\n        CASE WHEN o_orderpriority <> '1-URGENT'\n            AND o_orderpriority <> '2-HIGH' THEN\n            1\n        ELSE\n            0\n        END) AS low_line_count\nFROM\n    orders,\n    lineitem\nWHERE\n    o_orderkey = l_orderkey\n    AND l_shipmode IN ('MAIL', 'SHIP')\n    AND l_commitdate < l_receiptdate\n    AND l_shipdate < l_commitdate\n    AND l_receiptdate >= CAST('1994-01-01' AS date)\n    AND l_receiptdate < CAST('1995-01-01' AS date)\nGROUP BY\n    l_shipmode\nORDER BY\n    l_shipmode;\n",
+        "total_intermediate_rows": 2,
+        "total_intermediate_size_bytes": 96,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.406141683
+    },
+    "system": {
+        "blocked_thread_time": 0.404411,
+        "peak_buffer_memory": 2721792,
+        "peak_streaming_buffer_size": 96,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

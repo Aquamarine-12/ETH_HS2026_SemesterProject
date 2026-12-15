@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.0,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 0,
+                    "intermediate_size_bytes": 0,
+                    "timing": 0.220856474,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000004596,
+        "build_side_probe_side": 0.000015261,
+        "column_lifetime": 0.000005627,
+        "common_aggregate": 0.000001672,
+        "common_subexpressions": 0.000006228,
+        "common_subplan": 0.000096232,
+        "cte_filter_pusher": 4.1e-7,
+        "cte_inlining": 7.01e-7,
+        "deliminator": 3.6e-7,
+        "duplicate_groups": 0.000005067,
+        "empty_result_pullup": 6.51e-7,
+        "expression_rewriter": 0.000063027,
+        "extension": 0.000176873,
+        "filter_pullup": 0.000001562,
+        "filter_pushdown": 0.000053763,
+        "join_elimination": 0.000005718,
+        "join_filter_pushdown": 0.000034627,
+        "join_order": 0.000151137,
+        "limit_pushdown": 4.01e-7,
+        "outer_join_simplification": 0.000003645,
+        "partitioned_execution": 8.21e-7,
+        "projection_placement": 0.000002664,
+        "projection_pullup": 0.000005307,
+        "redundant_order_keys": 0.000006128,
+        "regex_range": 3.8e-7,
+        "reorder_filter": 0.000001131,
+        "row_group_pruner": 3.5e-7,
+        "row_number_rewriter": 5.31e-7,
+        "sampling_pushdown": 3.3e-7,
+        "statistics_propagation": 0.000056808,
+        "top_n": 4.21e-7,
+        "top_n_window_elimination": 0.000001361,
+        "total_time": 0.000764307,
+        "type_pushdown": 4.61e-7,
+        "unnest_rewriter": 7.11e-7,
+        "unused_columns": 0.000019577,
+        "window_self_join": 4.2e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000026856,
+        "create_plan": 0.000158387,
+        "resolve_types": 0.000003435,
+        "total_time": 0.00005804
+    },
+    "planner": {
+        "binding_time": 0.000275147,
+        "total_time": 0.000333026
+    },
+    "query": {
+        "cpu_time": 0.220856474,
+        "sql": "SELECT\n    ps_partkey,\n    sum(ps_supplycost * ps_availqty) AS value\nFROM\n    partsupp,\n    supplier,\n    nation\nWHERE\n    ps_suppkey = s_suppkey\n    AND s_nationkey = n_nationkey\n    AND n_name = 'GERMANY'\nGROUP BY\n    ps_partkey\nHAVING\n    sum(ps_supplycost * ps_availqty) > (\n        SELECT\n            sum(ps_supplycost * ps_availqty) * 0.0001000000\n        FROM\n            partsupp,\n            supplier,\n            nation\n        WHERE\n            ps_suppkey = s_suppkey\n            AND s_nationkey = n_nationkey\n            AND n_name = 'GERMANY')\nORDER BY\n    value DESC;\n",
+        "total_intermediate_rows": 0,
+        "total_intermediate_size_bytes": 0,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.222677999
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 2639872,
+        "peak_streaming_buffer_size": 0,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 0
+    }
+}

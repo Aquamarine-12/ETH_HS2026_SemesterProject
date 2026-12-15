@@ -1,0 +1,90 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "timing": 0.000026385999999999998,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {},
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 16,
+                    "timing": 0.25194952600000003,
+                    "type": "EXTENSION"
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000005978,
+        "build_side_probe_side": 0.000016022,
+        "column_lifetime": 0.000013599,
+        "common_aggregate": 0.000003214,
+        "common_subexpressions": 0.000005988,
+        "common_subplan": 0.000091115,
+        "cte_filter_pusher": 0.000001051,
+        "cte_inlining": 5e-7,
+        "deliminator": 2.8e-7,
+        "duplicate_groups": 0.00000687,
+        "empty_result_pullup": 9.42e-7,
+        "expression_rewriter": 0.000632766,
+        "extension": 0.000276409,
+        "filter_pullup": 0.000002413,
+        "filter_pushdown": 0.000089442,
+        "join_elimination": 0.000005167,
+        "join_filter_pushdown": 0.000028358,
+        "join_order": 0.000200014,
+        "limit_pushdown": 6.11e-7,
+        "outer_join_simplification": 0.000006049,
+        "partitioned_execution": 0.000001342,
+        "projection_placement": 0.000002944,
+        "projection_pullup": 0.000003225,
+        "redundant_order_keys": 0.000005557,
+        "regex_range": 9.31e-7,
+        "reorder_filter": 0.000012077,
+        "row_group_pruner": 4.81e-7,
+        "row_number_rewriter": 8.01e-7,
+        "sampling_pushdown": 5.11e-7,
+        "statistics_propagation": 0.000111663,
+        "top_n": 4.41e-7,
+        "top_n_window_elimination": 0.000004176,
+        "total_time": 0.001641278,
+        "type_pushdown": 6.91e-7,
+        "unnest_rewriter": 0.000001131,
+        "unused_columns": 0.000057139,
+        "window_self_join": 4.71e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000026816,
+        "create_plan": 0.000173036,
+        "resolve_types": 0.000002343,
+        "total_time": 0.000053073
+    },
+    "planner": {
+        "binding_time": 0.000383575,
+        "total_time": 0.000434976
+    },
+    "query": {
+        "cpu_time": 0.251975912,
+        "sql": "SELECT\n    sum(l_extendedprice * (1 - l_discount)) AS revenue\nFROM\n    lineitem,\n    part\nWHERE (p_partkey = l_partkey\n    AND p_brand = 'Brand#12'\n    AND p_container IN ('SM CASE', 'SM BOX', 'SM PACK', 'SM PKG')\n    AND l_quantity >= 1\n    AND l_quantity <= 1 + 10\n    AND p_size BETWEEN 1 AND 5\n    AND l_shipmode IN ('AIR', 'AIR REG')\n    AND l_shipinstruct = 'DELIVER IN PERSON')\n    OR (p_partkey = l_partkey\n        AND p_brand = 'Brand#23'\n        AND p_container IN ('MED BAG', 'MED BOX', 'MED PKG', 'MED PACK')\n        AND l_quantity >= 10\n        AND l_quantity <= 10 + 10\n        AND p_size BETWEEN 1 AND 10\n        AND l_shipmode IN ('AIR', 'AIR REG')\n        AND l_shipinstruct = 'DELIVER IN PERSON')\n    OR (p_partkey = l_partkey\n        AND p_brand = 'Brand#34'\n        AND p_container IN ('LG CASE', 'LG BOX', 'LG PACK', 'LG PKG')\n        AND l_quantity >= 20\n        AND l_quantity <= 20 + 10\n        AND p_size BETWEEN 1 AND 15\n        AND l_shipmode IN ('AIR', 'AIR REG')\n        AND l_shipinstruct = 'DELIVER IN PERSON');\n",
+        "total_intermediate_rows": 1,
+        "total_intermediate_size_bytes": 16,
+        "total_row_groups_scanned": 0,
+        "total_row_groups_to_scan": 0,
+        "total_rows_scanned": 0,
+        "total_time": 0.255177117
+    },
+    "system": {
+        "blocked_thread_time": 0.251933,
+        "peak_buffer_memory": 2742272,
+        "peak_streaming_buffer_size": 16,
+        "peak_temp_dir_size": 0,
+        "total_memory_allocated": 262144
+    }
+}

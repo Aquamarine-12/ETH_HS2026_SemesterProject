@@ -1,0 +1,22 @@
+{
+  "quent": {
+    "version": "0.1.0",
+    "commit": "f4159c8b6bab0398cde5eab9d69db7688dc3043b",
+    "branch": "master",
+    "remote": "https://github.com/rapidsai/quent",
+    "built_at": "2026-10-12T09:13:51Z"
+  },
+  "model": {
+    "name": "sirius",
+    "package": "instrumentation-model",
+    "source": {
+      "version": "0.1.0",
+      "commit": "73ed20b1c809333cd7232fcaeea40504ec5c890b",
+      "branch": "main",
+      "dirty": true,
+      "remote": "https://github.com/sirius-db/sirius",
+      "built_at": "2026-10-29T13:09:23Z"
+    },
+    "analyzer_package": "sirius-telemetry-analyzer"
+  }
+}

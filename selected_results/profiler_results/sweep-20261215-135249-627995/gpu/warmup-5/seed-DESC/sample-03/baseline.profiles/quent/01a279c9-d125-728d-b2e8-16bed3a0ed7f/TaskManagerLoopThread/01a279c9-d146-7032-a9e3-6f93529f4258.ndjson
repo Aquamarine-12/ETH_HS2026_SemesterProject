@@ -1,0 +1,2 @@
+{"id":"01a279c9-d217-7762-a021-e510edfad840","timestamp":1797339599383076790,"data":{"Spawned":{"label":"gpu-0-exec-manager","group_id":{"target":"01a279c9-d20a-701a-8a8b-afe4d29f0859","data":null}}}}
+{"id":"01a279c9-d217-7762-a021-e5112d93613a","timestamp":1797339599383080084,"data":{"Spawned":{"label":"task-scheduler-thread","group_id":{"target":"01a279c9-d20a-701a-8a8b-afe2f178bda3","data":null}}}}
