@@ -13,11 +13,13 @@ import sys
 # Use the benchmark's modules when invoked directly from any directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from device import Device
+from json_io import write_json
 from profiling.compare_queries.inputs import resolve_manifest, selected_entries
 from profiling.compare_queries.latencies import Scenario, load_runs, rank_queries
 from profiling.compare_queries.profiles import load_capture
 from profiling.compare_queries.report import render_report
-from profiling.compare_queries.shares import summarize_shares
+from profiling.compare_queries.shares import shares_document, summarize_shares
 
 
 def parse_seed(value: str) -> str | int:
@@ -90,6 +92,10 @@ def main() -> None:
         )
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(report, encoding="utf-8")
+        destination = output.with_name(f"{output.stem}-operator-shares.json")
+        write_json(
+            destination, shares_document(shares, scenario, groups[Device.GPU][0].data),
+        )
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"compare.py: {error}")
 

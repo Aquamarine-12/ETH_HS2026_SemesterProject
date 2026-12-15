@@ -1,13 +1,14 @@
 """Normalizes recorded family timings and averages them across captures."""
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from statistics import mean
 from typing import TypeAlias
 
 from device import Device
+from json_io import JsonObject
 
-from .latencies import QUERIES
+from .latencies import QUERIES, Scenario
 from .profiles import FAMILIES, Capture, FamilyTime
 
 
@@ -74,4 +75,24 @@ def summarize_shares(captures: list[Capture]) -> QueryShares:
     return {
         device: {query: query_shares(query, samples) for query in QUERIES}
         for device, samples in by_device.items()
+    }
+
+
+def shares_document(
+    shares: QueryShares, scenario: Scenario, metadata: JsonObject,
+) -> JsonObject:
+    """Serializes the unrounded query means consumed by the plotting script."""
+    return {
+        "scenario": asdict(scenario),
+        "gpu_io_backend": metadata.get("io_backend"),
+        "cpu_model": metadata.get("cpu_model"),
+        "gpu_model": metadata.get("gpu_model"),
+        "families": list(FAMILY_NAMES),
+        "query_percentages": {
+            device.value: {
+                str(query): {family: value.percent for family, value in summary.items()}
+                for query, summary in queries.items()
+            }
+            for device, queries in shares.items()
+        },
     }

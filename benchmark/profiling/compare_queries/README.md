@@ -91,6 +91,25 @@ and measures end-to-end latency.
 The latency ranking and operator tables appear first in the report.
 Scenario details, manual review links, and sources follow.
 
+## Plot operator shares
+
+The comparison command also saves an `-operator-shares.json` file beside
+the Markdown. It contains unrounded percentages by query and device. A
+latency-only comparison leaves the percentages empty. Use the same
+Matplotlib environment as `benchmark/plot.py` to draw the two groups of bars.
+
+```bash
+python3 benchmark/profiling/compare_queries/plot_shares.py \
+  benchmark/results/profiling-overhead-20261206-195412-782050-n4-seed-ASC-warmup-0-operator-shares.json
+```
+
+Each bar is the arithmetic mean of the query shares for that device.
+Every timed query contributes equally after averaging streams within
+each run and then averaging run means. The chart labels the query count
+for each device. It requires timed profiles from both devices.
+The PNG is saved beside the JSON by default. Use `--output PATH` to choose
+another destination.
+
 ## Manual review
 
 Open the CPU HTML from the shortlist and open the corresponding capture in
@@ -116,3 +135,4 @@ from the raw artifacts while the review stays intact.
 - `quent_trace.py` reads Sirius events and orders them within each task.
 - `shares.py` calculates and averages per-execution family percentages.
 - `report.py` renders the Markdown tables and manual review links.
+- `plot_shares.py` reads the exported percentages and draws the grouped bar chart.

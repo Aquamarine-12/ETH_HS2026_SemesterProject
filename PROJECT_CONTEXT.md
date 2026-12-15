@@ -851,6 +851,9 @@ paired experiment directory and saves
 its Markdown in `benchmark/results/` by default. The report puts the
 latency ranking and side-by-side operator tables first, followed by
 scenario details, individual stream review links, and source files.
+The companion operator-shares JSON retains unrounded per-query shares.
+`plot_shares.py` averages those shares across timed queries for each device
+and draws separate CPU and GPU bar groups.
 
 Verified all 80 connection, order, and warmup selections in the sweep at
 `selected_results/sweep-20261122-205726-372682`, covering N=1 through N=10.
