@@ -127,10 +127,10 @@ def print_operators(ranked: list[QueryLatency], captures: list[Capture]) -> None
 def print_sources(
     index: Path, groups: dict[Device, list[Run]], captures: list[Capture],
 ) -> None:
-    """Records the archive and the exact files included in the report."""
+    """Records the manifest and the exact files included in the report."""
     context = groups[Device.GPU][0].data
     print("## Sources\n")
-    print(f"- {file_link(index, 'Sweep index')} at `{index}`")
+    print(f"- {file_link(index, 'Results manifest')} at `{index}`")
     print(f"- Database `{context['database']}`")
     print(f"- DuckDB {context['duckdb_version']} · {context.get('cpu_model')} "
           f"· {context.get('gpu_model')} · GPU I/O `{context.get('io_backend')}`")

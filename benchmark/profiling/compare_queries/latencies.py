@@ -107,12 +107,16 @@ def check_consistency(run: Run, reference: Run, keys: tuple[str, ...]) -> None:
             raise ValueError(f"Different {key} in {run.path} and {reference.path}")
 
 
-def load_runs(index: Path, scenario: Scenario) -> dict[Device, list[Run]]:
+def load_runs(
+    index: Path, scenario: Scenario, entries: list[JsonObject] | None = None,
+) -> dict[Device, list[Run]]:
     """Loads ordinary results for the selected scenario."""
     role = "baseline" if scenario.connections == 1 else "measurement"
-    entries = {
+    if entries is None:
+        entries = read_json(index)["runs"]
+    paths = {
         (index.parent / entry["result_json"]).resolve(): Device(entry["device"])
-        for entry in read_json(index)["runs"]
+        for entry in entries
         if entry["connections"] == scenario.connections
         and entry["seed"] == scenario.seed
         and entry["warmup_streams"] == scenario.warmup_streams
@@ -120,7 +124,7 @@ def load_runs(index: Path, scenario: Scenario) -> dict[Device, list[Run]]:
         and (role == "baseline" or entry.get("included", True))
     }
     groups: dict[Device, list[Run]] = defaultdict(list)
-    for path, device in entries.items():
+    for path, device in paths.items():
         run = read_run(path, scenario)
         if run.device != device:
             raise ValueError(f"{path}: index lists device {device}, found {run.device}")

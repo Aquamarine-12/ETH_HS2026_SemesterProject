@@ -13,6 +13,7 @@ import sys
 # Use the benchmark's modules when invoked directly from any directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from profiling.compare_queries.inputs import resolve_manifest, selected_entries
 from profiling.compare_queries.latencies import Scenario, load_runs, rank_queries
 from profiling.compare_queries.profiles import load_capture
 from profiling.compare_queries.report import print_report
@@ -29,7 +30,9 @@ def parse_seed(value: str) -> str | int:
 def parse_arguments() -> argparse.Namespace:
     """Reads the exact comparison scenario and optional profile inputs."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("index", type=Path, help="Sweep index.json")
+    parser.add_argument(
+        "source", type=Path, help="Sweep or profiling experiment directory or manifest",
+    )
     parser.add_argument(
         "--connections", type=int, required=True,
         help="Exact number of measured connections",
@@ -42,8 +45,10 @@ def parse_arguments() -> argparse.Namespace:
         "--warmup-streams", type=int, required=True,
         help="Exact warmup stream count (0 for cold cache)",
     )
-    parser.add_argument("--profiles", type=Path, nargs="+", default=[],
-                        help="Profiled benchmark result JSON files")
+    parser.add_argument(
+        "--profiles", type=Path, nargs="+",
+        help="Profiled result JSON files (overrides paired experiment profiles)",
+    )
     parser.add_argument(
         "--top", type=int, default=3, help="Manual review shortlist size",
     )
@@ -58,19 +63,22 @@ def parse_arguments() -> argparse.Namespace:
 def main() -> None:
     """Reads the selected scenario and prints a reproducible Markdown report."""
     args = parse_arguments()
-    index = args.index.resolve()
     scenario = Scenario(args.connections, args.seed, args.warmup_streams)
     try:
-        groups = load_runs(index, scenario)
+        manifest = resolve_manifest(args.source)
+        entries, profiles = selected_entries(manifest, scenario)
+        groups = load_runs(manifest, scenario, entries)
         ranked = rank_queries(groups)
         captures = [
             load_capture(path, groups, scenario)
-            for path in dict.fromkeys(profile.resolve() for profile in args.profiles)
+            for path in dict.fromkeys(
+                profile.resolve() for profile in (args.profiles or profiles)
+            )
         ]
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"compare.py: {error}")
 
-    print_report(index, groups, ranked, captures, args.top, scenario)
+    print_report(manifest, groups, ranked, captures, args.top, scenario)
 
 
 if __name__ == "__main__":

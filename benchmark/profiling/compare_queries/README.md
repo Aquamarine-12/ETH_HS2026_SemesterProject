@@ -4,7 +4,7 @@ Run the offline report from the project root:
 
 ```bash
 python3 benchmark/profiling/compare_queries/compare.py \
-  selected_results/sweep-20261122-205726-372682/index.json \
+  selected_results/sweep-20261122-205726-372682 \
   --connections 1 --seed ASC --warmup-streams 0 \
   --profiles \
     benchmark/results/profiling-overhead-20261206-195412-782050/cpu/warmup-0/seed-ASC/sample-*/on/baseline.json \
@@ -18,9 +18,21 @@ four-connection runs. `--seed` accepts `ASC`, `DESC`, `ASC-DESC`, or an
 integer shuffle seed. Use `--warmup-streams 0` for cold cache and the
 recorded positive count for a specific warm-cache run.
 
-Omit `--profiles` for the latency ranking alone. When providing profiles,
-pass the top-level benchmark result JSON for each capture in the selected
-scenario. The command rejects profiled results with a different connection
+Pass a sweep directory containing `index.json` or a profiling-overhead
+experiment directory containing `pairs.json`. You can also pass either
+manifest file directly. A paired experiment selects its ordinary and
+profiled results for the requested scenario automatically:
+
+```bash
+python3 benchmark/profiling/compare_queries/compare.py \
+  benchmark/results/profiling-overhead-20261206-195412-782050 \
+  --connections 4 --seed ASC --warmup-streams 0
+```
+
+With a sweep input, omit `--profiles` for the latency ranking alone.
+Supply profiled result JSON files via `--profiles` to select captures
+explicitly, including when using a paired experiment. The command rejects
+profiled results with a different connection
 count, seed, or warmup count. Captures are optional for each device. The
 script resolves their `profiles_dir` and uses the GPU labels saved in
 `n<N>/stream-<id>/timeline.json`. `--top` sets the number of queries in the
@@ -29,7 +41,7 @@ and runs without launching DuckDB or Quent.
 
 ## Latency ranking
 
-The report selects ordinary results from the sweep index. N=1 uses
+The report selects ordinary results from the manifest. N=1 uses
 baselines, including references marked `included: false`. Higher connection
 counts use included measurements at that count. Older results with no
 `profile` field are treated as ordinary. Each selected result file must
@@ -42,7 +54,7 @@ within each run, then average those run means for each device. Subtract
 the CPU mean from the GPU mean and sort by the signed gap. Positive gaps
 mean GPU took longer. The existing plots use medians across runs.
 
-The report lists the index, source runs, and sample counts. It checks the
+The report lists the manifest, source runs, and sample counts. It checks the
 recorded database, DuckDB version, CPU model, and GPU settings across the
 applicable runs. Use a sweep with a single GPU I/O backend and compatible
 profiled captures.
@@ -88,6 +100,7 @@ from the raw artifacts while the review stays intact.
 ## Code layout
 
 - `compare.py` handles command-line arguments and loads report inputs.
+- `inputs.py` resolves directories and reads the saved experiment manifests.
 - `latencies.py` selects archived runs and calculates the latency ranking.
 - `profiles.py` loads captures and aggregates timings into operator families.
 - `quent_trace.py` reads Sirius events and orders them within each task.
