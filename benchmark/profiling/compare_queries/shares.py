@@ -24,9 +24,11 @@ class FamilyShare:
 
 
 QueryShares: TypeAlias = dict[Device, dict[int, dict[str, FamilyShare]]]
+Percentages: TypeAlias = dict[str, float]
+SampleShares: TypeAlias = dict[Device, list[dict[int, Percentages]]]
 
 
-def execution_shares(timings: dict[str, FamilyTime]) -> dict[str, float] | None:
+def execution_shares(timings: dict[str, FamilyTime]) -> Percentages | None:
     """Computes shares when all observed families have a recorded timing."""
     durations = {}
     for family, timing in timings.items():
@@ -39,11 +41,13 @@ def execution_shares(timings: dict[str, FamilyTime]) -> dict[str, float] | None:
     return {family: 100 * durations.get(family, 0) / total for family in FAMILY_NAMES}
 
 
-def query_shares(query: int, captures: list[Capture]) -> dict[str, FamilyShare]:
-    """Averages execution shares across streams and then across runs."""
+def query_shares(
+    query: int, captures: list[Capture],
+) -> tuple[dict[str, FamilyShare], dict[int, Percentages]]:
+    """Returns a query summary and the contributing run means."""
     names: dict[str, set[str]] = defaultdict(set)
-    run_means = []
-    for capture in captures:
+    run_means = {}
+    for index, capture in enumerate(captures):
         streams = []
         for stream in range(capture.run.connections):
             timings = capture.queries.get((stream, query), {})
@@ -53,35 +57,43 @@ def query_shares(query: int, captures: list[Capture]) -> dict[str, FamilyShare]:
             if shares is not None:
                 streams.append(shares)
         if streams:
-            run_means.append({
+            run_means[index] = {
                 family: mean(row[family] for row in streams) for family in FAMILY_NAMES
-            })
+            }
     if not names:
-        return {}
-    return {
+        return {}, run_means
+    summary = {
         family: FamilyShare(
             tuple(sorted(names[family])),
-            mean(run[family] for run in run_means) if run_means else None,
+            mean(run[family] for run in run_means.values()) if run_means else None,
         )
         for family in FAMILY_NAMES
     }
+    return summary, run_means
 
 
-def summarize_shares(captures: list[Capture]) -> QueryShares:
-    """Computes the per-query compositions for each profiled device."""
+def summarize_shares(captures: list[Capture]) -> tuple[QueryShares, SampleShares]:
+    """Collects per-query summaries and sample means by device."""
     by_device: dict[Device, list[Capture]] = defaultdict(list)
     for capture in captures:
         by_device[capture.run.device].append(capture)
-    return {
-        device: {query: query_shares(query, samples) for query in QUERIES}
-        for device, samples in by_device.items()
-    }
+    shares: QueryShares = {}
+    samples: SampleShares = {}
+    for device, runs in by_device.items():
+        shares[device] = {}
+        samples[device] = [{} for _ in runs]
+        for query in QUERIES:
+            summary, run_means = query_shares(query, runs)
+            shares[device][query] = summary
+            for index, percentages in run_means.items():
+                samples[device][index][query] = percentages
+    return shares, samples
 
 
 def shares_document(
-    shares: QueryShares, scenario: Scenario, metadata: JsonObject,
+    shares: QueryShares, samples: SampleShares, scenario: Scenario, metadata: JsonObject,
 ) -> JsonObject:
-    """Serializes the unrounded query means consumed by the plotting script."""
+    """Serializes query summaries and unrounded run means for plotting."""
     return {
         "scenario": asdict(scenario),
         "gpu_io_backend": metadata.get("io_backend"),
@@ -94,5 +106,8 @@ def shares_document(
                 for query, summary in queries.items()
             }
             for device, queries in shares.items()
+        },
+        "sample_query_percentages": {
+            device.value: runs for device, runs in samples.items()
         },
     }

@@ -94,9 +94,10 @@ Scenario details, manual review links, and sources follow.
 ## Plot operator shares
 
 The comparison command also saves an `-operator-shares.json` file beside
-the Markdown. It contains unrounded percentages by query and device. A
-latency-only comparison leaves the percentages empty. Use the same
-Matplotlib environment as `benchmark/plot.py` to draw the two groups of bars.
+the Markdown. It contains unrounded percentages by query and device, plus
+the per-query means for each profiled run. A latency-only comparison leaves
+the percentages empty. Use the same Matplotlib environment as
+`benchmark/plot.py` to draw the two groups of bars.
 
 ```bash
 python3 benchmark/profiling/compare_queries/plot_shares.py \
@@ -105,8 +106,12 @@ python3 benchmark/profiling/compare_queries/plot_shares.py \
 
 Each bar is the arithmetic mean of the query shares for that device.
 Every timed query contributes equally after averaging streams within
-each run and then averaging run means. The chart labels the query count
-for each device. It requires timed profiles from both devices.
+each run and then averaging run means. The 95% percentile bootstrap
+intervals resample whole runs 10,000 times with the queries kept fixed.
+Each device needs at least two timed runs, and all its contributing runs
+must cover the plotted queries to draw its intervals. Older JSON exports
+with only query means still draw the bars.
+The chart requires timed profiles from both devices.
 The PNG is saved beside the JSON by default. Use `--output PATH` to choose
 another destination.
 

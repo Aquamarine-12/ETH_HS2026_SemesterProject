@@ -86,16 +86,15 @@ def main() -> None:
             f"seed-{scenario.seed}-warmup-{scenario.warmup_streams}.md"
         )
         output = output.resolve()
-        shares = summarize_shares(captures)
+        shares, samples = summarize_shares(captures)
         report = render_report(
             manifest, groups, ranked, captures, args.top, scenario, shares,
         )
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(report, encoding="utf-8")
         destination = output.with_name(f"{output.stem}-operator-shares.json")
-        write_json(
-            destination, shares_document(shares, scenario, groups[Device.GPU][0].data),
-        )
+        metadata = groups[Device.GPU][0].data
+        write_json(destination, shares_document(shares, samples, scenario, metadata))
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"compare.py: {error}")
 
