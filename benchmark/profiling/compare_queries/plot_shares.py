@@ -57,7 +57,11 @@ def bootstrap_interval(
     return low, high
 
 
-def figure_title(document: JsonObject, has_intervals: bool) -> str:
+def figure_title(
+    document: JsonObject,
+    has_intervals: bool,
+    title: str = "Operator-family shares by device",
+) -> str:
     """Labels the scenario, hardware, and confidence intervals."""
     scenario = document["scenario"]
     warmup = scenario["warmup_streams"]
@@ -67,7 +71,7 @@ def figure_title(document: JsonObject, has_intervals: bool) -> str:
         if (model := document.get(f"{device.value}_model"))
     )
     lines = [
-        "Operator-family shares by device",
+        title,
         f"TPC-H · N={scenario['connections']} · order {scenario['seed']} · {cache} "
         f"· GPU I/O {document.get('gpu_io_backend') or 'unknown'}",
     ]

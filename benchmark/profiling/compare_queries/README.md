@@ -115,6 +115,18 @@ The chart requires timed profiles from both devices.
 The PNG is saved beside the JSON by default. Use `--output PATH` to choose
 another destination.
 
+To compare base-table scan shares query by query, pass the same export
+to the per-query plotter:
+
+```bash
+python3 benchmark/profiling/compare_queries/plot_scan_shares.py \
+  benchmark/results/profiling-overhead-20261206-195412-782050-n4-seed-ASC-warmup-0-operator-shares.json
+```
+
+Each point shows the query's mean scan share for that device, with a 95%
+bootstrap interval when at least two runs have a timed share for the query.
+The plotter saves a `-scans-by-query.png` file beside the input by default.
+
 ## Manual review
 
 Open the CPU HTML from the shortlist and open the corresponding capture in
@@ -141,3 +153,4 @@ from the raw artifacts while the review stays intact.
 - `shares.py` calculates and averages per-execution family percentages.
 - `report.py` renders the Markdown tables and manual review links.
 - `plot_shares.py` reads the exported percentages and draws the grouped bar chart.
+- `plot_scan_shares.py` uses the benchmark's per-query plotting style for scan shares.

@@ -400,8 +400,21 @@ def draw_series(
 ) -> None:
     """Draws sample medians and confidence bars, optionally joining points."""
     medians, low, high = bootstrap_median(values)
+    draw_estimates(axes, label, positions, medians, low, high, connected)
+
+
+def draw_estimates(
+    axes: Axes,
+    label: str,
+    positions: FloatArray,
+    estimates: FloatArray,
+    low: FloatArray | None,
+    high: FloatArray | None,
+    connected: bool = True,
+) -> None:
+    """Draws point estimates and optional confidence bounds."""
     (line,) = axes.plot(
-        positions, medians, marker="o", markersize=4,
+        positions, estimates, marker="o", markersize=4,
         linestyle="-" if connected else "none", label=label,
     )
     if low is not None and high is not None:
@@ -431,16 +444,23 @@ def draw_query_panel(
         offset = (index - (len(series) - 1) / 2) * spacing
         positions = np.array([centers[query] + offset for query in columns])
         draw_series(axes, label, positions, values, connected=False)
-    axes.set_xticks(range(len(query_ids)), [f"Q{query}" for query in query_ids])
-    axes.set_xlim(-0.6, len(query_ids) - 0.4)
-    axes.set_ylabel(Y_LABELS[metric])
-    axes.grid(axis="y", alpha=0.2)
-    axes.legend(
-        ncols=min(3, len(series)), fontsize=8,
-        loc="upper center", bbox_to_anchor=(0.5, -0.16),
-    )
+    format_query_axes(axes, query_ids, Y_LABELS[metric], len(series))
     if metric == "per_query_slowdown":
         axes.axhline(1, color="grey", linestyle="--", linewidth=1)
+
+
+def format_query_axes(
+    axes: Axes, query_ids: list[int], ylabel: str, series_count: int,
+) -> None:
+    """Formats the axes and legend shared by per-query plots."""
+    axes.set_xticks(range(len(query_ids)), [f"Q{query}" for query in query_ids])
+    axes.set_xlim(-0.6, len(query_ids) - 0.4)
+    axes.set_ylabel(ylabel)
+    axes.grid(axis="y", alpha=0.2)
+    axes.legend(
+        ncols=min(3, series_count), fontsize=8,
+        loc="upper center", bbox_to_anchor=(0.5, -0.16),
+    )
 
 
 def query_figure(
