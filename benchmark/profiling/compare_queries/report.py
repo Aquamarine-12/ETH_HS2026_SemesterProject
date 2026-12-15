@@ -18,27 +18,29 @@ def file_link(path: Path, label: str | None = None) -> str:
     return f"[{label or path}](<{path}>)"
 
 
-def print_ranking(ranked: list[QueryLatency]) -> None:
-    """Prints the ordinary-run query means and signed differences."""
-    print("## Query latency ranking\n")
-    print("For each query, average latency across streams within a run and then "
-          "across runs. Values are in ms. Gaps are GPU mean minus CPU mean.\n")
-    print("| Query | CPU | GPU | GPU − CPU |")
-    print("| --- | ---: | ---: | ---: |")
+def ranking_lines(ranked: list[QueryLatency]) -> Iterator[str]:
+    """Formats the ordinary-run query means and signed differences."""
+    yield "## Query latency ranking\n"
+    yield "| Query | CPU (ms) | GPU (ms) | GPU − CPU (ms) |"
+    yield "| --- | ---: | ---: | ---: |"
     for row in ranked:
-        print(f"| Q{row.query} | {row.cpu_ms:.2f} | {row.gpu_ms:.2f} "
-              f"| {row.gap_ms:+.2f} |")
-    print()
+        yield (
+            f"| Q{row.query} | {row.cpu_ms:.2f} | {row.gpu_ms:.2f} "
+            f"| {row.gap_ms:+.2f} |"
+        )
+    yield ""
 
 
-def family_rows(query: int, captures: list[Capture]) -> Iterator[str]:
-    """Formats category means, raw names, and timing coverage for one query."""
+def family_summary(
+    query: int, captures: list[Capture],
+) -> dict[str, tuple[str, str]]:
+    """Formats the operator names and mean times for one device's captures."""
     stream_groups = [
         [capture.queries.get((stream_id, query), {})
          for stream_id in range(capture.run.connections)]
         for capture in captures
     ]
-    stream_count = sum(len(groups) for groups in stream_groups)
+    summary = {}
     for family in (*FAMILIES, "Unclassified"):
         runs = [
             [group[family] for group in groups if family in group]
@@ -54,22 +56,21 @@ def family_rows(query: int, captures: list[Capture]) -> Iterator[str]:
         run_means = [mean(values) for values in times if values]
         duration = f"{mean(run_means):.3f}" if run_means else "—"
         native = ", ".join(f"`{name}`" for name in names)
-        timed_streams = sum(len(values) for values in times)
-        yield (
-            f"| {family} | {native} | {duration} | {len(run_means)}/{len(captures)} "
-            f"| {timed_streams}/{stream_count} |"
-        )
+        summary[family] = native, duration
+    return summary
 
 
-def print_review(ranked: list[QueryLatency], captures: list[Capture]) -> None:
+def review_lines(ranked: list[QueryLatency], captures: list[Capture]) -> Iterator[str]:
     """Links to the original artifacts for manual review of ranked queries."""
-    print("## Manual review shortlist\n")
-    print("Use CPU HTML and Quent to match tables, predicates, join keys, and "
-          "input sizes where available. Follow pipeline dependencies and overlap "
-          "before attributing a delay. Record findings in a separate review file.\n")
+    yield "## Manual review shortlist\n"
+    yield (
+        "Use CPU HTML and Quent to match tables, predicates, join keys, and "
+        "input sizes where available. Follow pipeline dependencies and overlap "
+        "before attributing a delay. Record findings in a separate review file.\n"
+    )
     for row in ranked:
         query = row.query
-        print(f"### Q{query} ({row.gap_ms:+.2f} ms gap)\n")
+        yield f"### Q{query} ({row.gap_ms:+.2f} ms gap)\n"
         for capture in captures:
             device = capture.run.device
             result = file_link(capture.run.path, "profiled result")
@@ -80,7 +81,7 @@ def print_review(ranked: list[QueryLatency], captures: list[Capture]) -> None:
                     else "Quent trace unavailable"
                 )
                 result += f" · {trace}"
-            print(f"- {device.name} · {result}")
+            yield f"- {device.name} · {result}"
             for stream_id in range(capture.run.connections):
                 if device == Device.CPU:
                     path = capture.stream_dir(stream_id) / f"q{query:02d}.html"
@@ -93,72 +94,84 @@ def print_review(ranked: list[QueryLatency], captures: list[Capture]) -> None:
                     details = f"label `{label}`" if label else "label unavailable"
                 if (stream_id, query) not in capture.queries:
                     details += " · measured operator data unavailable"
-                print(f"  - Stream {stream_id} · {details}")
-        print()
+                yield f"  - Stream {stream_id} · {details}"
+        yield ""
 
 
-def print_operators(ranked: list[QueryLatency], captures: list[Capture]) -> None:
-    """Prints within-engine averages for each query and supplied device."""
-    print("## Operator family summaries\n")
-    print("CPU times are cumulative worker milliseconds. GPU times sum recorded "
-          "task Computing durations in milliseconds. Overlaps count for each "
-          "worker or task, so totals can exceed query wall-clock latency.\n")
-    print("For each query and family, average timed streams within each run, "
-          "then average the run means. The coverage columns show timed runs "
-          "and timed streams over their supplied totals.\n")
+def operator_lines(ranked: list[QueryLatency], captures: list[Capture]) -> Iterator[str]:
+    """Formats one side-by-side operator table per query."""
+    yield "## Operator family summaries\n"
+    yield (
+        "CPU times are cumulative worker milliseconds. GPU times sum recorded "
+        "task Computing durations in milliseconds. Overlaps count for each "
+        "worker or task, so totals can exceed query wall-clock latency.\n"
+    )
+    yield (
+        "For each query and family, average timed streams within each run, "
+        "then average the run means. A dash marks unavailable data.\n"
+    )
     by_device: dict[Device, list[Capture]] = defaultdict(list)
     for capture in captures:
         by_device[capture.run.device].append(capture)
     for row in ranked:
-        print(f"### Q{row.query}\n")
-        for device, samples in by_device.items():
-            print(f"**{device.name}**\n")
-            rows = list(family_rows(row.query, samples))
-            if rows:
-                print("| Family | Native operators | Mean cumulative time (ms) "
-                      "| Runs | Streams |")
-                print("| --- | --- | ---: | ---: | ---: |")
-                print(*rows, sep="\n")
-            else:
-                print("Operator data unavailable for this query.")
-            print()
+        cpu = family_summary(row.query, by_device[Device.CPU])
+        gpu = family_summary(row.query, by_device[Device.GPU])
+        if not (cpu or gpu):
+            continue
+        yield f"### Q{row.query}\n"
+        yield "| Family | CPU operators | GPU operators | CPU time (ms) | GPU time (ms) |"
+        yield "| --- | --- | --- | ---: | ---: |"
+        for family in (*FAMILIES, "Unclassified"):
+            if family in cpu or family in gpu:
+                cpu_names, cpu_time = cpu.get(family, ("—", "—"))
+                gpu_names, gpu_time = gpu.get(family, ("—", "—"))
+                yield f"| {family} | {cpu_names} | {gpu_names} | {cpu_time} | {gpu_time} |"
+        yield ""
 
 
-def print_sources(
+def source_lines(
     index: Path, groups: dict[Device, list[Run]], captures: list[Capture],
-) -> None:
+) -> Iterator[str]:
     """Records the manifest and the exact files included in the report."""
     context = groups[Device.GPU][0].data
-    print("## Sources\n")
-    print(f"- {file_link(index, 'Results manifest')} at `{index}`")
-    print(f"- Database `{context['database']}`")
-    print(f"- DuckDB {context['duckdb_version']} · {context.get('cpu_model')} "
-          f"· {context.get('gpu_model')} · GPU I/O `{context.get('io_backend')}`")
+    yield "## Sources\n"
+    yield f"- {file_link(index, 'Results manifest')} at `{index}`"
+    yield f"- Database `{context['database']}`"
+    yield (
+        f"- DuckDB {context['duckdb_version']} · {context.get('cpu_model')} "
+        f"· {context.get('gpu_model')} · GPU I/O `{context.get('io_backend')}`"
+    )
     for device, runs in sorted(groups.items()):
-        print(f"- {device.name} ({len(runs)} ordinary results)")
+        yield f"- {device.name} ({len(runs)} ordinary results)"
         for run in runs:
-            print(f"  - {file_link(run.path)}")
+            yield f"  - {file_link(run.path)}"
     if captures:
-        print("\nOperator data comes from these separate profiled results.\n")
+        yield "\nOperator data comes from these separate profiled results.\n"
     for capture in captures:
-        print(f"- {capture.run.device.name} · {file_link(capture.run.path)}")
+        yield f"- {capture.run.device.name} · {file_link(capture.run.path)}"
 
 
-def print_report(
+def render_report(
     index: Path,
     groups: dict[Device, list[Run]],
     ranked: list[QueryLatency],
     captures: list[Capture],
     top: int,
     scenario: Scenario,
-) -> None:
-    """Prints the ranking, any profile sections, and the sources."""
-    print("# CPU and GPU query comparison\n")
-    print(f"TPC-H · seed {scenario.seed} · N={scenario.connections} "
-          f"· {scenario.warmup_streams} warmup streams\n")
-    print_ranking(ranked)
+) -> str:
+    """Renders the tables first, followed by context and source links."""
+    lines = ["# CPU and GPU query comparison\n"]
+    lines.extend(ranking_lines(ranked))
     if captures:
-        if top:
-            print_review(ranked[:top], captures)
-        print_operators(ranked, captures)
-    print_sources(index, groups, captures)
+        lines.extend(operator_lines(ranked, captures))
+    lines.extend((
+        "## Scenario and latency method\n",
+        f"TPC-H · seed {scenario.seed} · N={scenario.connections} "
+        f"· {scenario.warmup_streams} warmup streams\n",
+        "For each query, average latency across streams within a run and then "
+        "across runs. Gaps are GPU mean minus CPU mean.\n",
+    ))
+    if captures and top:
+        lines.extend(review_lines(ranked[:top], captures))
+    lines.extend(source_lines(index, groups, captures))
+    return "\n".join(lines) + "\n"

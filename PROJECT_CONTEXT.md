@@ -844,9 +844,11 @@ Supplied profiled runs contribute nine operator-family summaries and CPU
 HTML and Quent links for manual review. CPU family time is cumulative worker
 time. GPU family time is the sum of observed task Computing durations, with
 overlapping tasks contributing their full durations. The report keeps
-stream executions separate while parsing profiles, averages streams
-within a run, and shows timing coverage for streams and runs. Review
-links identify the individual stream captures.
+stream executions separate while parsing profiles and averages streams
+within a run. It accepts a sweep or paired experiment directory and saves
+its Markdown in `benchmark/results/` by default. The report puts the
+latency ranking and side-by-side operator tables first, followed by
+scenario details, individual stream review links, and source files.
 
 Verified all 80 connection, order, and warmup selections in the sweep at
 `selected_results/sweep-20261122-205726-372682`, covering N=1 through N=10.

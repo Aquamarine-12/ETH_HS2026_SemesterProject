@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from profiling.compare_queries.inputs import resolve_manifest, selected_entries
 from profiling.compare_queries.latencies import Scenario, load_runs, rank_queries
 from profiling.compare_queries.profiles import load_capture
-from profiling.compare_queries.report import print_report
+from profiling.compare_queries.report import render_report
 
 
 def parse_seed(value: str) -> str | int:
@@ -52,6 +52,9 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--top", type=int, default=3, help="Manual review shortlist size",
     )
+    parser.add_argument(
+        "--output", type=Path, help="Markdown report path (default: benchmark/results)",
+    )
     args = parser.parse_args()
     if args.connections < 1:
         parser.error("--connections must be positive")
@@ -61,7 +64,7 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Reads the selected scenario and prints a reproducible Markdown report."""
+    """Reads the selected scenario and saves a reproducible Markdown report."""
     args = parse_arguments()
     scenario = Scenario(args.connections, args.seed, args.warmup_streams)
     try:
@@ -75,10 +78,18 @@ def main() -> None:
                 profile.resolve() for profile in (args.profiles or profiles)
             )
         ]
+        output = args.output or Path(__file__).resolve().parents[2] / "results" / (
+            f"{manifest.parent.name}-n{scenario.connections}-"
+            f"seed-{scenario.seed}-warmup-{scenario.warmup_streams}.md"
+        )
+        output = output.resolve()
+        report = render_report(manifest, groups, ranked, captures, args.top, scenario)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(report, encoding="utf-8")
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"compare.py: {error}")
 
-    print_report(manifest, groups, ranked, captures, args.top, scenario)
+    print(f"Markdown saved to {output}")
 
 
 if __name__ == "__main__":

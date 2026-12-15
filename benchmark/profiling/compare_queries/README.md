@@ -8,8 +8,7 @@ python3 benchmark/profiling/compare_queries/compare.py \
   --connections 1 --seed ASC --warmup-streams 0 \
   --profiles \
     benchmark/results/profiling-overhead-20261206-195412-782050/cpu/warmup-0/seed-ASC/sample-*/on/baseline.json \
-    benchmark/results/io-profiles-l6JWi6/io_uring.json \
-  > benchmark/results/query-comparison-sf10-asc-n1-cold-gpu-sum.md
+    benchmark/results/io-profiles-l6JWi6/io_uring.json
 ```
 
 Each report requires one `--connections`, one `--seed`, and one
@@ -38,6 +37,10 @@ script resolves their `profiles_dir` and uses the GPU labels saved in
 `n<N>/stream-<id>/timeline.json`. `--top` sets the number of queries in the
 manual review shortlist and defaults to three. The script uses Python 3.11+
 and runs without launching DuckDB or Quent.
+
+The command prints the path to the saved Markdown report. By default the
+file goes in `benchmark/results/`, with the source directory and scenario
+in its name. Use `--output PATH` to choose a different file.
 
 ## Latency ranking
 
@@ -74,12 +77,14 @@ native names, including unfamiliar names under **Unclassified**.
   the family. Overlapping tasks each contribute their full duration.
 
 For each query and family, average the recorded timings across streams in
-a run, then average the run means. The report shows both timed runs and
-timed streams over their supplied totals. A family with operator names and
-no usable timing has a dash for its mean. These cumulative totals can
-exceed query wall-clock latency. DuckDB and Sirius time their own execution
-steps. The ordinary ranking and the operator summaries use different
-source runs.
+a run, then average the run means. The report puts CPU and GPU operators
+and times side by side in one table per query. A dash marks unavailable
+data. These cumulative totals can exceed query wall-clock latency. DuckDB
+and Sirius time their own execution steps. The ordinary ranking and the
+operator summaries use different source runs.
+
+The latency ranking and operator tables appear first in the report.
+Scenario details, manual review links, and sources follow.
 
 ## Manual review
 
