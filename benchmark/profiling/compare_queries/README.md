@@ -76,12 +76,17 @@ native names, including unfamiliar names under **Unclassified**.
   by sequence number. Add the durations across all tasks and operators in
   the family. Overlapping tasks each contribute their full duration.
 
-For each query and family, average the recorded timings across streams in
-a run, then average the run means. The report puts CPU and GPU operators
-and times side by side in one table per query. A dash marks unavailable
-data. These cumulative totals can exceed query wall-clock latency. DuckDB
-and Sirius time their own execution steps. The ordinary ranking and the
-operator summaries use different source runs.
+For each profiled query execution, divide each family time by the total
+recorded operator time on that device. This denominator includes
+**Unclassified**, which has its own row. A family absent from a fully timed
+execution contributes zero. Executions with an untimed observed family or
+zero recorded total are excluded from the shares.
+
+Average the shares across timed streams within each run, then take the
+arithmetic mean across runs. The report puts CPU and GPU operator names and
+percentages side by side. A dash marks unavailable data. The shares describe
+the mix of recorded operator work. The ordinary ranking uses separate runs
+and measures end-to-end latency.
 
 The latency ranking and operator tables appear first in the report.
 Scenario details, manual review links, and sources follow.
@@ -109,4 +114,5 @@ from the raw artifacts while the review stays intact.
 - `latencies.py` selects archived runs and calculates the latency ranking.
 - `profiles.py` loads captures and aggregates timings into operator families.
 - `quent_trace.py` reads Sirius events and orders them within each task.
+- `shares.py` calculates and averages per-execution family percentages.
 - `report.py` renders the Markdown tables and manual review links.

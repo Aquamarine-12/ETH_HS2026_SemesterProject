@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 from collections.abc import Iterator
 from pathlib import Path
-from statistics import mean
 
 from device import Device
 
 from .latencies import QueryLatency, Run, Scenario
-from .profiles import FAMILIES, Capture
+from .profiles import Capture
+from .shares import FAMILY_NAMES, FamilyShare, QueryShares
 
 
 def file_link(path: Path, label: str | None = None) -> str:
@@ -31,33 +30,11 @@ def ranking_lines(ranked: list[QueryLatency]) -> Iterator[str]:
     yield ""
 
 
-def family_summary(
-    query: int, captures: list[Capture],
-) -> dict[str, tuple[str, str]]:
-    """Formats the operator names and mean times for one device's captures."""
-    stream_groups = [
-        [capture.queries.get((stream_id, query), {})
-         for stream_id in range(capture.run.connections)]
-        for capture in captures
-    ]
-    summary = {}
-    for family in (*FAMILIES, "Unclassified"):
-        runs = [
-            [group[family] for group in groups if family in group]
-            for groups in stream_groups
-        ]
-        names = sorted({name for rows in runs for row in rows for name in row.names})
-        if not names:
-            continue
-        times = [
-            [row.milliseconds for row in rows if row.milliseconds is not None]
-            for rows in runs
-        ]
-        run_means = [mean(values) for values in times if values]
-        duration = f"{mean(run_means):.3f}" if run_means else "—"
-        native = ", ".join(f"`{name}`" for name in names)
-        summary[family] = native, duration
-    return summary
+def share_cells(share: FamilyShare) -> tuple[str, str]:
+    """Formats one device's operator names and percentage."""
+    names = ", ".join(f"`{name}`" for name in share.operators) or "—"
+    percent = f"{share.percent:.2f}" if share.percent is not None else "—"
+    return names, percent
 
 
 def review_lines(ranked: list[QueryLatency], captures: list[Capture]) -> Iterator[str]:
@@ -98,34 +75,37 @@ def review_lines(ranked: list[QueryLatency], captures: list[Capture]) -> Iterato
         yield ""
 
 
-def operator_lines(ranked: list[QueryLatency], captures: list[Capture]) -> Iterator[str]:
+def operator_lines(ranked: list[QueryLatency], shares: QueryShares) -> Iterator[str]:
     """Formats one side-by-side operator table per query."""
     yield "## Operator family summaries\n"
     yield (
-        "CPU times are cumulative worker milliseconds. GPU times sum recorded "
-        "task Computing durations in milliseconds. Overlaps count for each "
-        "worker or task, so totals can exceed query wall-clock latency.\n"
+        "Shares use recorded operator time for one query execution. The CPU "
+        "denominator sums worker durations. The GPU denominator sums task "
+        "Computing durations. Both include Unclassified.\n"
     )
     yield (
-        "For each query and family, average timed streams within each run, "
-        "then average the run means. A dash marks unavailable data.\n"
+        "Average percentages across fully timed streams within each run, "
+        "then across run means. Families absent from a fully timed execution "
+        "contribute zero. A dash marks unavailable data.\n"
     )
-    by_device: dict[Device, list[Capture]] = defaultdict(list)
-    for capture in captures:
-        by_device[capture.run.device].append(capture)
     for row in ranked:
-        cpu = family_summary(row.query, by_device[Device.CPU])
-        gpu = family_summary(row.query, by_device[Device.GPU])
+        cpu = shares.get(Device.CPU, {}).get(row.query, {})
+        gpu = shares.get(Device.GPU, {}).get(row.query, {})
         if not (cpu or gpu):
             continue
         yield f"### Q{row.query}\n"
-        yield "| Family | CPU operators | GPU operators | CPU time (ms) | GPU time (ms) |"
+        yield "| Family | CPU operators | GPU operators | CPU share (%) | GPU share (%) |"
         yield "| --- | --- | --- | ---: | ---: |"
-        for family in (*FAMILIES, "Unclassified"):
-            if family in cpu or family in gpu:
-                cpu_names, cpu_time = cpu.get(family, ("—", "—"))
-                gpu_names, gpu_time = gpu.get(family, ("—", "—"))
-                yield f"| {family} | {cpu_names} | {gpu_names} | {cpu_time} | {gpu_time} |"
+        for family in FAMILY_NAMES:
+            cpu_share = cpu.get(family, FamilyShare())
+            gpu_share = gpu.get(family, FamilyShare())
+            if family == "Unclassified" or cpu_share.operators or gpu_share.operators:
+                cpu_names, cpu_percent = share_cells(cpu_share)
+                gpu_names, gpu_percent = share_cells(gpu_share)
+                yield (
+                    f"| {family} | {cpu_names} | {gpu_names} "
+                    f"| {cpu_percent} | {gpu_percent} |"
+                )
         yield ""
 
 
@@ -158,12 +138,13 @@ def render_report(
     captures: list[Capture],
     top: int,
     scenario: Scenario,
+    shares: QueryShares,
 ) -> str:
     """Renders the tables first, followed by context and source links."""
     lines = ["# CPU and GPU query comparison\n"]
     lines.extend(ranking_lines(ranked))
     if captures:
-        lines.extend(operator_lines(ranked, captures))
+        lines.extend(operator_lines(ranked, shares))
     lines.extend((
         "## Scenario and latency method\n",
         f"TPC-H · seed {scenario.seed} · N={scenario.connections} "

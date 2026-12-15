@@ -17,6 +17,7 @@ from profiling.compare_queries.inputs import resolve_manifest, selected_entries
 from profiling.compare_queries.latencies import Scenario, load_runs, rank_queries
 from profiling.compare_queries.profiles import load_capture
 from profiling.compare_queries.report import render_report
+from profiling.compare_queries.shares import summarize_shares
 
 
 def parse_seed(value: str) -> str | int:
@@ -83,7 +84,10 @@ def main() -> None:
             f"seed-{scenario.seed}-warmup-{scenario.warmup_streams}.md"
         )
         output = output.resolve()
-        report = render_report(manifest, groups, ranked, captures, args.top, scenario)
+        shares = summarize_shares(captures)
+        report = render_report(
+            manifest, groups, ranked, captures, args.top, scenario, shares,
+        )
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(report, encoding="utf-8")
     except (OSError, ValueError, KeyError) as error:
