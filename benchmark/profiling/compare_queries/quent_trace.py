@@ -13,6 +13,8 @@ from json_io import JsonObject
 
 
 PIPELINE_OPERATOR = re.compile(r"([A-Z][A-Z_0-9]*)\((\d+)\)")
+QueryExecution: TypeAlias = tuple[int, int]  # Stream ID and TPC-H query ID.
+QueryWindow: TypeAlias = tuple[QueryExecution, int, int]
 TaskEvent: TypeAlias = tuple[int, int, str, JsonObject]
 
 
@@ -29,10 +31,12 @@ def quent_events(
 
 
 def quent_queries(
-    root: Path, labels: dict[int, str],
-) -> dict[str, tuple[int, int, int]]:
+    root: Path, labels: dict[QueryExecution, str],
+) -> dict[str, QueryWindow]:
     """Resolves timeline labels to completed Sirius execution intervals."""
     queries = {label: query for query, label in labels.items()}
+    if len(queries) != len(labels):
+        raise ValueError(f"Duplicate query labels in stream timelines for {root}")
     events: dict[str, dict[str, int]] = defaultdict(dict)
     matched = {}
     for uid, timestamp, kind, data in quent_events(root, "Query"):
@@ -49,7 +53,7 @@ def quent_queries(
 
 
 def quent_pipelines(
-    root: Path, queries: dict[str, tuple[int, int, int]],
+    root: Path, queries: dict[str, QueryWindow],
 ) -> dict[str, tuple[str, dict[int, str]]]:
     """Maps Sirius pipeline IDs to their query and physical operators."""
     plans = {

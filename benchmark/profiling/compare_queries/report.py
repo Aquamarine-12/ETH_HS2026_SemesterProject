@@ -9,7 +9,7 @@ from statistics import mean
 
 from device import Device
 
-from .latencies import QueryLatency, Run
+from .latencies import QueryLatency, Run, Scenario
 from .profiles import FAMILIES, Capture
 
 
@@ -21,8 +21,8 @@ def file_link(path: Path, label: str | None = None) -> str:
 def print_ranking(ranked: list[QueryLatency]) -> None:
     """Prints the ordinary-run query means and signed differences."""
     print("## Query latency ranking\n")
-    print("Each result contributes one latency per query. Values are arithmetic "
-          "means in ms. Gaps are GPU mean minus CPU mean.\n")
+    print("For each query, average latency across streams within a run and then "
+          "across runs. Values are in ms. Gaps are GPU mean minus CPU mean.\n")
     print("| Query | CPU | GPU | GPU − CPU |")
     print("| --- | ---: | ---: | ---: |")
     for row in ranked:
@@ -33,16 +33,32 @@ def print_ranking(ranked: list[QueryLatency]) -> None:
 
 def family_rows(query: int, captures: list[Capture]) -> Iterator[str]:
     """Formats category means, raw names, and timing coverage for one query."""
-    groups = [capture.queries.get(query, {}) for capture in captures]
+    stream_groups = [
+        [capture.queries.get((stream_id, query), {})
+         for stream_id in range(capture.run.connections)]
+        for capture in captures
+    ]
+    stream_count = sum(len(groups) for groups in stream_groups)
     for family in (*FAMILIES, "Unclassified"):
-        rows = [group[family] for group in groups if family in group]
-        names = sorted({name for row in rows for name in row.names})
+        runs = [
+            [group[family] for group in groups if family in group]
+            for groups in stream_groups
+        ]
+        names = sorted({name for rows in runs for row in rows for name in row.names})
         if not names:
             continue
-        times = [row.milliseconds for row in rows if row.milliseconds is not None]
-        duration = f"{mean(times):.3f}" if times else "—"
+        times = [
+            [row.milliseconds for row in rows if row.milliseconds is not None]
+            for rows in runs
+        ]
+        run_means = [mean(values) for values in times if values]
+        duration = f"{mean(run_means):.3f}" if run_means else "—"
         native = ", ".join(f"`{name}`" for name in names)
-        yield f"| {family} | {native} | {duration} | {len(times)}/{len(captures)} |"
+        timed_streams = sum(len(values) for values in times)
+        yield (
+            f"| {family} | {native} | {duration} | {len(run_means)}/{len(captures)} "
+            f"| {timed_streams}/{stream_count} |"
+        )
 
 
 def print_review(ranked: list[QueryLatency], captures: list[Capture]) -> None:
@@ -56,24 +72,28 @@ def print_review(ranked: list[QueryLatency], captures: list[Capture]) -> None:
         print(f"### Q{query} ({row.gap_ms:+.2f} ms gap)\n")
         for capture in captures:
             device = capture.run.device
-            if device == Device.CPU:
-                path = capture.stream / f"q{query:02d}.html"
-                details = (
-                    file_link(path, "CPU HTML") if path.is_file()
-                    else "CPU HTML unavailable"
-                )
-            else:
+            result = file_link(capture.run.path, "profiled result")
+            if device == Device.GPU:
                 path = capture.directory / "quent"
-                label = capture.labels.get(query)
-                details = (
+                trace = (
                     file_link(path, "Quent trace") if path.is_dir()
                     else "Quent trace unavailable"
                 )
-                details += f" · label `{label}`" if label else " · label unavailable"
-            if query not in capture.queries:
-                details += " · measured operator data unavailable"
-            result = file_link(capture.run.path, "profiled result")
-            print(f"- {device.name} · {result} · {details}")
+                result += f" · {trace}"
+            print(f"- {device.name} · {result}")
+            for stream_id in range(capture.run.connections):
+                if device == Device.CPU:
+                    path = capture.stream_dir(stream_id) / f"q{query:02d}.html"
+                    details = (
+                        file_link(path, "CPU HTML") if path.is_file()
+                        else "CPU HTML unavailable"
+                    )
+                else:
+                    label = capture.labels.get((stream_id, query))
+                    details = f"label `{label}`" if label else "label unavailable"
+                if (stream_id, query) not in capture.queries:
+                    details += " · measured operator data unavailable"
+                print(f"  - Stream {stream_id} · {details}")
         print()
 
 
@@ -83,8 +103,9 @@ def print_operators(ranked: list[QueryLatency], captures: list[Capture]) -> None
     print("CPU times are cumulative worker milliseconds. GPU times sum recorded "
           "task Computing durations in milliseconds. Overlaps count for each "
           "worker or task, so totals can exceed query wall-clock latency.\n")
-    print("Each timed capture contributes one value per family. The coverage "
-          "column gives timed captures over supplied captures for the device.\n")
+    print("For each query and family, average timed streams within each run, "
+          "then average the run means. The coverage columns show timed runs "
+          "and timed streams over their supplied totals.\n")
     by_device: dict[Device, list[Capture]] = defaultdict(list)
     for capture in captures:
         by_device[capture.run.device].append(capture)
@@ -94,8 +115,9 @@ def print_operators(ranked: list[QueryLatency], captures: list[Capture]) -> None
             print(f"**{device.name}**\n")
             rows = list(family_rows(row.query, samples))
             if rows:
-                print("| Family | Native operators | Mean cumulative time (ms) | Captures |")
-                print("| --- | --- | ---: | ---: |")
+                print("| Family | Native operators | Mean cumulative time (ms) "
+                      "| Runs | Streams |")
+                print("| --- | --- | ---: | ---: | ---: |")
                 print(*rows, sep="\n")
             else:
                 print("Operator data unavailable for this query.")
@@ -128,13 +150,12 @@ def print_report(
     ranked: list[QueryLatency],
     captures: list[Capture],
     top: int,
-    *,
-    seed: str | int,
-    warmup_streams: int,
+    scenario: Scenario,
 ) -> None:
     """Prints the ranking, any profile sections, and the sources."""
     print("# CPU and GPU query comparison\n")
-    print(f"TPC-H · seed {seed} · one connection · {warmup_streams} warmup streams\n")
+    print(f"TPC-H · seed {scenario.seed} · N={scenario.connections} "
+          f"· {scenario.warmup_streams} warmup streams\n")
     print_ranking(ranked)
     if captures:
         if top:

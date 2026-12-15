@@ -1,6 +1,6 @@
 """Ranks archived query latencies and summarizes separate CPU and GPU profiles.
 
-The ranking uses ordinary N=1 results for one specified order and warmup count.
+The ranking uses ordinary results for one connection count, order, and warmup.
 Operator summaries describe each engine's own timing metric and link to plans.
 """
 
@@ -13,7 +13,7 @@ import sys
 # Use the benchmark's modules when invoked directly from any directory.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from profiling.compare_queries.latencies import load_runs, rank_queries
+from profiling.compare_queries.latencies import Scenario, load_runs, rank_queries
 from profiling.compare_queries.profiles import load_capture
 from profiling.compare_queries.report import print_report
 
@@ -31,6 +31,10 @@ def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("index", type=Path, help="Sweep index.json")
     parser.add_argument(
+        "--connections", type=int, required=True,
+        help="Exact number of measured connections",
+    )
+    parser.add_argument(
         "--seed", type=parse_seed, required=True,
         help="Query order (ASC, DESC, ASC-DESC, or integer shuffle seed)",
     )
@@ -44,6 +48,8 @@ def parse_arguments() -> argparse.Namespace:
         "--top", type=int, default=3, help="Manual review shortlist size",
     )
     args = parser.parse_args()
+    if args.connections < 1:
+        parser.error("--connections must be positive")
     if args.top < 0:
         parser.error("--top must be nonnegative")
     return args
@@ -53,20 +59,18 @@ def main() -> None:
     """Reads the selected scenario and prints a reproducible Markdown report."""
     args = parse_arguments()
     index = args.index.resolve()
+    scenario = Scenario(args.connections, args.seed, args.warmup_streams)
     try:
-        groups = load_runs(index, args.seed, args.warmup_streams)
+        groups = load_runs(index, scenario)
         ranked = rank_queries(groups)
         captures = [
-            load_capture(path, groups, args.seed, args.warmup_streams)
+            load_capture(path, groups, scenario)
             for path in dict.fromkeys(profile.resolve() for profile in args.profiles)
         ]
     except (OSError, ValueError, KeyError) as error:
         sys.exit(f"compare.py: {error}")
 
-    print_report(
-        index, groups, ranked, captures, args.top,
-        seed=args.seed, warmup_streams=args.warmup_streams,
-    )
+    print_report(index, groups, ranked, captures, args.top, scenario)
 
 
 if __name__ == "__main__":

@@ -834,20 +834,20 @@ runner uses the active benchmark rather than a frozen source copy.
 ## Update: 2026-12-08 offline CPU and GPU query comparison
 
 [The query comparison report](benchmark/profiling/compare_queries/README.md)
-compares ordinary N=1 baselines for one explicitly selected scenario.
-`--seed` selects the query order and `--warmup-streams` selects the exact
-warmup count. The report ranks queries by the signed GPU-minus-CPU mean
-latency. Selected result files and any supplied profiles must match those
-settings and the measured query sequence.
+compares ordinary results at one explicit `--connections` count, query
+order (`--seed`), and warmup count (`--warmup-streams`). The report ranks
+queries by the signed GPU-minus-CPU mean latency. It averages streams
+within each run first. Selected results and profiles must match the same
+scenario and per-stream query order.
 
 Supplied profiled runs contribute nine operator-family summaries and CPU
 HTML and Quent links for manual review. CPU family time is cumulative worker
 time. GPU family time is the sum of observed task Computing durations, with
-overlapping tasks contributing their full durations.
-The report retains original operator names and records timing coverage and
-source files. Review notes can live beside the generated report.
+overlapping tasks contributing their full durations. The report keeps
+stream executions separate while parsing profiles, averages streams
+within a run, and shows timing coverage for streams and runs. Review
+links identify the individual stream captures.
 
-Verified all eight order and warmup selections in the sweep at
-`selected_results/sweep-20261122-205726-372682`. Profile checks used three
-cold CPU captures, one cold Sirius `io_uring` capture, and a warm CPU-only
-capture.
+Verified all 80 connection, order, and warmup selections in the sweep at
+`selected_results/sweep-20261122-205726-372682`, covering N=1 through N=10.
+Verified CPU and Sirius `kvikio` profiles for cold and warm N=4 scenarios.

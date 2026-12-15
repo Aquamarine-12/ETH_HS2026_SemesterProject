@@ -11,9 +11,9 @@ from device import Device
 from json_io import JsonObject, read_json
 
 from .latencies import (
-    CONTEXT_KEYS, GPU_KEYS, QUERIES, Run, check_consistency, read_run,
+    CONTEXT_KEYS, GPU_KEYS, QUERIES, Run, Scenario, check_consistency, read_run,
 )
-from .quent_trace import quent_pipelines, quent_queries, quent_tasks
+from .quent_trace import QueryExecution, quent_pipelines, quent_queries, quent_tasks
 
 
 FAMILIES = {
@@ -51,17 +51,16 @@ class FamilyTime:
 
 @dataclass
 class Capture:
-    """Holds one profiled run and its query-level operator summaries."""
+    """Holds one profiled run and its per-stream operator summaries."""
 
     run: Run
     directory: Path
-    queries: dict[int, dict[str, FamilyTime]]
-    labels: dict[int, str] = field(default_factory=dict)
+    queries: dict[QueryExecution, dict[str, FamilyTime]]
+    labels: dict[QueryExecution, str] = field(default_factory=dict)
 
-    @property
-    def stream(self) -> Path:
-        """Locates the native captures for the measured stream."""
-        return self.directory / "n1" / "stream-0"
+    def stream_dir(self, stream_id: int) -> Path:
+        """Locates the native captures for one measured stream."""
+        return self.directory / f"n{self.run.connections}" / f"stream-{stream_id}"
 
 
 def operators(nodes: list[JsonObject]) -> Iterator[JsonObject]:
@@ -91,23 +90,24 @@ def cpu_families(path: Path) -> dict[str, FamilyTime]:
 
 
 def gpu_families(
-    root: Path, labels: dict[int, str],
-) -> dict[int, dict[str, FamilyTime]]:
+    root: Path, labels: dict[QueryExecution, str],
+) -> dict[QueryExecution, dict[str, FamilyTime]]:
     """Adds recorded Sirius task Computing durations within each family."""
     queries = quent_queries(root, labels)
     pipelines = quent_pipelines(root, queries)
-    grouped: dict[int, dict[str, FamilyTime]] = defaultdict(
+    grouped: dict[QueryExecution, dict[str, FamilyTime]] = defaultdict(
         lambda: defaultdict(FamilyTime)
     )
-    totals_ns: dict[tuple[int, str], int] = defaultdict(int)
+    totals_ns: dict[tuple[QueryExecution, str], int] = defaultdict(int)
     untimed = set()
     for uid, names in pipelines.values():
-        query, _, _ = queries[uid]
+        execution, _, _ = queries[uid]
         for name in names.values():
-            grouped[query][FAMILY_OF.get(name, "Unclassified")].names.add(name)
+            grouped[execution][FAMILY_OF.get(name, "Unclassified")].names.add(name)
     for pipeline, events in quent_tasks(root, pipelines):
         uid, names = pipelines[pipeline]
-        query, executing, finished = queries[uid]
+        execution, executing, finished = queries[uid]
+        stream, query = execution
         # A Computing event begins an operator interval. The next event for
         # the same task ends it, including transitions to another operator.
         for event, next_event in zip(events, [*events[1:], None]):
@@ -117,28 +117,46 @@ def gpu_families(
             operator_id = data["current_operator_id"]
             if operator_id not in names:
                 raise ValueError(
-                    f"Q{query} references undeclared operator {operator_id} in {root}"
+                    f"Q{query} in stream {stream} references undeclared "
+                    f"operator {operator_id} in {root}"
                 )
             name = names[operator_id]
-            key = query, FAMILY_OF.get(name, "Unclassified")
+            key = execution, FAMILY_OF.get(name, "Unclassified")
             if next_event is None:
                 untimed.add(key)
                 continue
             stop = next_event[1]
             if not executing <= start <= stop <= finished:
-                raise ValueError(f"Operator interval outside Q{query} in {root}")
+                raise ValueError(
+                    f"Operator interval outside Q{query} in stream {stream} in {root}"
+                )
             totals_ns[key] += stop - start
-    for (query, family), nanoseconds in totals_ns.items():
-        if (query, family) not in untimed:
-            grouped[query][family].milliseconds = nanoseconds / 1e6
+    for (execution, family), nanoseconds in totals_ns.items():
+        if (execution, family) not in untimed:
+            grouped[execution][family].milliseconds = nanoseconds / 1e6
     return grouped
 
 
+def gpu_labels(capture: Capture) -> dict[QueryExecution, str]:
+    """Reads the measured query labels for the selected connection count."""
+    labels = {}
+    for stream_id in range(capture.run.connections):
+        path = capture.stream_dir(stream_id) / "timeline.json"
+        timeline = read_json(path)
+        if (timeline["connections"], timeline["stream_id"]) != (
+            capture.run.connections, stream_id,
+        ):
+            raise ValueError(f"Unexpected connection count or stream ID in {path}")
+        for entry in timeline["queries"]:
+            labels[stream_id, entry["query_id"]] = entry["query_label"]
+    return labels
+
+
 def load_capture(
-    path: Path, groups: dict[Device, list[Run]], seed: str | int, warmup_streams: int,
+    path: Path, groups: dict[Device, list[Run]], scenario: Scenario,
 ) -> Capture:
     """Loads compatible profiled data independently of the latency samples."""
-    run = read_run(path, seed, warmup_streams)
+    run = read_run(path, scenario)
     if not run.data.get("profile") or not run.data.get("profiles_dir"):
         raise ValueError(f"Expected a profiled benchmark result in {path}")
     keys = CONTEXT_KEYS + (GPU_KEYS if run.device == Device.GPU else ())
@@ -149,14 +167,13 @@ def load_capture(
             f"Cannot find the profile directory {capture.directory} from {path}"
         )
     if run.device == Device.CPU:
-        for query in QUERIES:
-            profile = capture.stream / f"q{query:02d}.json"
-            if profile.is_file():
-                capture.queries[query] = cpu_families(profile)
+        for stream_id in range(run.connections):
+            directory = capture.stream_dir(stream_id)
+            for query in QUERIES:
+                profile = directory / f"q{query:02d}.json"
+                if profile.is_file():
+                    capture.queries[stream_id, query] = cpu_families(profile)
     else:
-        timeline = read_json(capture.stream / "timeline.json")
-        capture.labels = {
-            entry["query_id"]: entry["query_label"] for entry in timeline["queries"]
-        }
+        capture.labels = gpu_labels(capture)
         capture.queries = gpu_families(capture.directory / "quent", capture.labels)
     return capture

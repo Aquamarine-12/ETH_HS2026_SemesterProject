@@ -5,40 +5,42 @@ Run the offline report from the project root:
 ```bash
 python3 benchmark/profiling/compare_queries/compare.py \
   selected_results/sweep-20261122-205726-372682/index.json \
-  --seed ASC --warmup-streams 0 \
+  --connections 1 --seed ASC --warmup-streams 0 \
   --profiles \
     benchmark/results/profiling-overhead-20261206-195412-782050/cpu/warmup-0/seed-ASC/sample-*/on/baseline.json \
     benchmark/results/io-profiles-l6JWi6/io_uring.json \
   > benchmark/results/query-comparison-sf10-asc-n1-cold-gpu-sum.md
 ```
 
-Each report requires one `--seed` and one exact `--warmup-streams` count.
-`--seed` accepts `ASC`, `DESC`, `ASC-DESC`, or an integer shuffle seed.
-Use `--warmup-streams 0` for cold cache and the recorded positive count for
-a specific warm-cache run.
+Each report requires one `--connections`, one `--seed`, and one
+`--warmup-streams` count. For example, use `--connections 4` to compare
+four-connection runs. `--seed` accepts `ASC`, `DESC`, `ASC-DESC`, or an
+integer shuffle seed. Use `--warmup-streams 0` for cold cache and the
+recorded positive count for a specific warm-cache run.
 
 Omit `--profiles` for the latency ranking alone. When providing profiles,
 pass the top-level benchmark result JSON for each capture in the selected
-scenario. The command rejects profiled results from a different seed or
-warmup count. Captures are optional for each device. The script resolves
-their `profiles_dir` and uses the GPU labels saved in
-`n1/stream-0/timeline.json`. `--top` sets the number of queries in the manual
-review shortlist and defaults to three. The script uses Python 3.11+ and
-runs without launching DuckDB or Quent.
+scenario. The command rejects profiled results with a different connection
+count, seed, or warmup count. Captures are optional for each device. The
+script resolves their `profiles_dir` and uses the GPU labels saved in
+`n<N>/stream-<id>/timeline.json`. `--top` sets the number of queries in the
+manual review shortlist and defaults to three. The script uses Python 3.11+
+and runs without launching DuckDB or Quent.
 
 ## Latency ranking
 
-The report selects ordinary N=1 baselines from the sweep index, including
-references marked `included: false`. Older results with no `profile` field
-are treated as ordinary. Index entries select the scenario. Each selected
-result file must match the requested order and warmup setting, and the
-measured sequence must agree across the selected runs. At least one
-ordinary result is required from each device.
+The report selects ordinary results from the sweep index. N=1 uses
+baselines, including references marked `included: false`. Higher connection
+counts use included measurements at that count. Older results with no
+`profile` field are treated as ordinary. Each selected result file must
+match all three scenario settings, and the measured order for each stream
+ID must agree across runs. At least one ordinary result is required from
+each device.
 
-For each query, average its execute-and-fetch latency across the selected
-results for each device. Subtract the CPU mean from the GPU mean and sort
-by the signed gap. Positive gaps mean GPU took longer. Each result
-contributes one observation. The existing plots use medians.
+For each query, average its execute-and-fetch latency across streams
+within each run, then average those run means for each device. Subtract
+the CPU mean from the GPU mean and sort by the signed gap. Positive gaps
+mean GPU took longer. The existing plots use medians across runs.
 
 The report lists the index, source runs, and sample counts. It checks the
 recorded database, DuckDB version, CPU model, and GPU settings across the
@@ -59,19 +61,20 @@ native names, including unfamiliar names under **Unclassified**.
   by sequence number. Add the durations across all tasks and operators in
   the family. Overlapping tasks each contribute their full duration.
 
-Average each engine's family totals over the captures with a recorded
-value. The report shows timed captures over supplied captures. A family
-with operator names and no usable timing has a dash for its mean. These
-cumulative totals can exceed query wall-clock latency. DuckDB and Sirius
-time their own execution steps. The ordinary ranking and the operator
-summaries use different source runs.
+For each query and family, average the recorded timings across streams in
+a run, then average the run means. The report shows both timed runs and
+timed streams over their supplied totals. A family with operator names and
+no usable timing has a dash for its mean. These cumulative totals can
+exceed query wall-clock latency. DuckDB and Sirius time their own execution
+steps. The ordinary ranking and the operator summaries use different
+source runs.
 
 ## Manual review
 
 Open the CPU HTML from the shortlist and open the corresponding capture in
 Quent using the [viewer instructions](../README.md#open-gpu-traces-in-quent).
-Select the exact query label printed in the report. For each reviewed query,
-record the following in a separate notes file:
+Choose a stream and select its exact query label in Quent. For each
+reviewed query, record the following in a separate notes file:
 
 - Query, cache condition, and capture files used
 - Candidate stage and original operator names on both engines

@@ -1,4 +1,4 @@
-"""Selects archived baselines and calculates CPU and GPU query means."""
+"""Selects archived runs and calculates CPU and GPU query means."""
 
 from __future__ import annotations
 
@@ -16,6 +16,15 @@ CONTEXT_KEYS = ("database", "duckdb_version", "cpu_model")
 GPU_KEYS = ("io_backend", "gpu_model", "cpu_fallback")
 
 
+@dataclass(frozen=True)
+class Scenario:
+    """Selects a fixed connection count, query order, and warmup count."""
+
+    connections: int
+    seed: str | int
+    warmup_streams: int
+
+
 @dataclass
 class Run:
     """Holds a benchmark result and its location."""
@@ -29,13 +38,25 @@ class Run:
         return Device(self.data["device"])
 
     @property
-    def query_order(self) -> list[int]:
-        """Returns the measured order for the sole stream."""
-        return self.data["streams"][0]["query_order"]
+    def connections(self) -> int:
+        """Returns the number of measured streams."""
+        return self.data["connections"]
+
+    @property
+    def query_orders(self) -> dict[int, list[int]]:
+        """Returns each stream's measured query order by stream ID."""
+        return {
+            stream["stream_id"]: stream["query_order"]
+            for stream in self.data["streams"]
+        }
 
     def latency_ms(self, query: int) -> float:
-        """Returns the sole stream's execute-and-fetch latency."""
-        return self.data["streams"][0]["query_latencies_s"][str(query)] * 1e3
+        """Averages execute-and-fetch latency across this run's streams."""
+        query_id = str(query)
+        return mean(
+            stream["query_latencies_s"][query_id]
+            for stream in self.data["streams"]
+        ) * 1e3
 
 
 @dataclass
@@ -52,27 +73,32 @@ class QueryLatency:
         return self.gpu_ms - self.cpu_ms
 
 
-def read_run(path: Path, seed: str | int, warmup_streams: int) -> Run:
-    """Reads an N=1 run and validates its recorded scenario."""
+def read_run(path: Path, scenario: Scenario) -> Run:
+    """Reads a run and validates its recorded scenario and streams."""
     data = read_json(path)
-    for key, expected in (
-        ("connections", 1), ("seed", seed), ("warmup_streams", warmup_streams),
-    ):
+    for key in ("connections", "seed", "warmup_streams"):
+        expected = getattr(scenario, key)
         if data[key] != expected:
             raise ValueError(
                 f"{path}: expected {key}={expected!r}, found {data[key]!r}"
             )
-    stream, = data["streams"]
-    if stream["stream_id"] != 0 or sorted(stream["query_order"]) != list(QUERIES):
-        raise ValueError(f"Unexpected stream or query order in {path}")
-    if set(stream["query_latencies_s"]) != {str(query) for query in QUERIES}:
-        raise ValueError(f"Expected one latency per TPC-H query in {path}")
+    streams = data["streams"]
+    if sorted(stream["stream_id"] for stream in streams) != list(
+        range(scenario.connections)
+    ):
+        raise ValueError(f"{path}: expected {scenario.connections} measured streams")
+    for stream in streams:
+        stream_id = stream["stream_id"]
+        if sorted(stream["query_order"]) != list(QUERIES):
+            raise ValueError(f"{path}: unexpected query order for stream {stream_id}")
+        if set(stream["query_latencies_s"]) != {str(query) for query in QUERIES}:
+            raise ValueError(f"{path}: expected one latency per query for stream {stream_id}")
     return Run(path, data)
 
 
 def check_consistency(run: Run, reference: Run, keys: tuple[str, ...]) -> None:
     """Rejects comparison groups that mix recorded workload settings."""
-    if run.query_order != reference.query_order:
+    if run.query_orders != reference.query_orders:
         raise ValueError(
             f"Different measured query order in {run.path} and {reference.path}"
         )
@@ -81,30 +107,32 @@ def check_consistency(run: Run, reference: Run, keys: tuple[str, ...]) -> None:
             raise ValueError(f"Different {key} in {run.path} and {reference.path}")
 
 
-def load_runs(
-    index: Path, seed: str | int, warmup_streams: int,
-) -> dict[Device, list[Run]]:
-    """Loads ordinary N=1 baselines for the scenario selected in the index."""
+def load_runs(index: Path, scenario: Scenario) -> dict[Device, list[Run]]:
+    """Loads ordinary results for the selected scenario."""
+    role = "baseline" if scenario.connections == 1 else "measurement"
     entries = {
         (index.parent / entry["result_json"]).resolve(): Device(entry["device"])
         for entry in read_json(index)["runs"]
-        if entry["connections"] == 1 and entry["seed"] == seed
-        and entry["warmup_streams"] == warmup_streams
-        and entry["role"] == "baseline" and not entry.get("profile", False)
+        if entry["connections"] == scenario.connections
+        and entry["seed"] == scenario.seed
+        and entry["warmup_streams"] == scenario.warmup_streams
+        and entry["role"] == role and not entry.get("profile", False)
+        and (role == "baseline" or entry.get("included", True))
     }
     groups: dict[Device, list[Run]] = defaultdict(list)
     for path, device in entries.items():
-        run = read_run(path, seed, warmup_streams)
+        run = read_run(path, scenario)
         if run.device != device:
             raise ValueError(f"{path}: index lists device {device}, found {run.device}")
-        if run.data["role"] != "baseline":
-            raise ValueError(f"The index declares a baseline, but {path} does not")
+        if run.data["role"] != role:
+            raise ValueError(f"{path}: expected role {role!r}, found {run.data['role']!r}")
         if not run.data.get("profile", False):
             groups[device].append(run)
     if groups.keys() != set(Device):
         raise ValueError(
-            f"{index}: expected ordinary CPU and GPU baselines for "
-            f"seed={seed!r} and warmup_streams={warmup_streams}"
+            f"{index}: expected ordinary CPU and GPU results for "
+            f"connections={scenario.connections}, seed={scenario.seed!r}, "
+            f"and warmup_streams={scenario.warmup_streams}"
         )
     for device, runs in groups.items():
         for run in runs:
