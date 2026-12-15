@@ -1,0 +1,18 @@
+# SF10 on both backends, with three samples at every connection count.
+# Paths are relative to this file.
+# Each sample/backend/cache/order combination gets its own N=1 baseline.
+[run]
+profile = true
+io_backend = "kvikio"
+db = "../data/sf10.duckdb"
+device = "cpu"
+connections = 2
+sirius_extension = "~/.local/lib/sirius/sirius.duckdb_extension"
+results_dir = "../results"
+
+[sweep]
+devices = ["cpu", "gpu"]
+warmup_streams = [5]  # hot cache (5 warmup streams).
+seeds = ["ASC", "DESC", "ASC-DESC", 42]
+connections = [1, 2, 4]
+samples = 5
