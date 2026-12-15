@@ -108,6 +108,18 @@ settings, startup YAML, an environment record, and `summary.txt`. A failed
 benchmark stops the experiment. This folder preserves the procedure and
 observations, without freezing the benchmark code or extension binary.
 
+For the warm-cache comparison, use the same runner with five warmup streams:
+
+```bash
+WARMUP_STREAMS=5 bash experiments/io_uring_vs_kvikio/run.sh
+```
+
+Each arm starts a fresh process and runs five concurrent, shuffled streams
+of all 22 queries before the timed N=1 ASC stream. Both arms within a pair
+use the same warmup orders, seeded by the sample number. Warmup time is
+excluded from the paired workload and per-query factors. `WARMUP_STREAMS`
+defaults to zero for the cold-cache comparison.
+
 Path overrides are optional:
 
 ```bash
